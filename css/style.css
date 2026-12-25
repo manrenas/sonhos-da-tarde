@@ -280,6 +280,7 @@ textarea:focus-visible{
     text-decoration:none;
     border:1px solid transparent;
     font-weight:700;
+    text-align:center;
     transition:transform .25s ease, background .25s ease, color .25s ease, border-color .25s ease;
 }
 
@@ -2110,6 +2111,27 @@ textarea:focus-visible{
     gap:12px;
     padding:12px 0;
     border-bottom:1px solid var(--linha);
+}
+
+/* Em ecrãs muito estreitos, as quantidades passam para baixo do nome. */
+@media(max-width:350px){
+    .lista-item{
+        flex-wrap:wrap;
+    }
+
+    .lista-item-acoes{
+        margin-left:auto;
+    }
+
+    .header-btn,
+    .cart-btn,
+    .menu-toggle{
+        padding:8px 10px;
+    }
+}
+
+#lista-total{
+    white-space:nowrap;
 }
 
 .lista-item:last-child{
