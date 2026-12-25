@@ -10,7 +10,7 @@ export function iniciarScrollTop() {
     };
 
     button.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0 }); // suave ou não conforme o CSS
     });
 
     window.addEventListener('scroll', toggleVisibility, { passive: true });

@@ -6,7 +6,7 @@ export function iniciarScrollSuave() {
 
             if (target) {
                 event.preventDefault();
-                target.scrollIntoView({ behavior: "smooth", block: "start" });
+                target.scrollIntoView({ block: "start" }); // suave ou não conforme o CSS
             }
         });
     });

@@ -43,8 +43,8 @@
             <ul class="search-suggestions" data-search-suggestions></ul>
         </div>
     </div>
-        <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false">
-        <span class="icone icone-menu"></span>
+        <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
+        <span class="barras"><i></i><i></i><i></i></span>
         </button>
 
         <a href="checkout.html" class="cart-btn" aria-label="Lista de pedido">
@@ -54,15 +54,17 @@
 
         <button class="header-btn" type="button" data-theme-toggle aria-label="Alternar tema" aria-pressed="false"><span class="icone icone-tema"></span></button>
     </div>
-        <nav class="nav" aria-label="Navegação principal">
-            <a href="index.html">Início</a>
-            <a href="produtos.html">Produtos</a>
-            <a href="sobre.html">Sobre</a>
-            <a href="contacto.html" aria-current="page">Contacto</a>
-            <a href="faq.html">FAQ</a>
-            <a href="galeria.html">Galeria</a>
+        <nav class="nav" id="menu" aria-label="Navegação principal">
+            <a href="index.html" style="--i:0">Início</a>
+            <a href="produtos.html" style="--i:1">Produtos</a>
+            <a href="sobre.html" style="--i:2">Sobre</a>
+            <a href="contacto.html" aria-current="page" style="--i:3">Contacto</a>
+            <a href="faq.html" style="--i:4">FAQ</a>
+            <a href="galeria.html" style="--i:5">Galeria</a>
+            <a href="https://wa.me/244926907474" class="menu-pedido" target="_blank" rel="noopener" style="--i:6">Falar no WhatsApp</a>
         </nav>
     </header>
+    <div class="menu-fundo"></div>
 
     <main>
         <section class="page-hero">

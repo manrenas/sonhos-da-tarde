@@ -1,5 +1,7 @@
-// Carregado no <head>, sem "defer": aplica o tema antes de a página ser desenhada.
+// Carregado no <head>, sem "defer": aplica o tema (e a classe "js") antes de a página ser desenhada.
 (function () {
+    document.documentElement.classList.add('js');
+
     var guardado = null;
 
     try {
