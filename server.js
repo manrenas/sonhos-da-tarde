@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const port = process.env.PORT || 8000;
+const host = process.env.HOST || '127.0.0.1';
 const rootDir = __dirname;
 
 const mimeTypes = {
@@ -23,9 +24,18 @@ const mimeTypes = {
   '.map': 'application/json; charset=utf-8'
 };
 
+// Devolve null se o endereço for inválido ou apontar para ficheiros ocultos (ex.: .git).
 function safePath(requestPath) {
-  const urlPath = decodeURIComponent(requestPath.split('?')[0]);
-  return path.normalize(urlPath).replace(/^\.+/, '');
+  let urlPath;
+  try {
+    urlPath = decodeURIComponent(requestPath.split('?')[0]);
+  } catch {
+    return null;
+  }
+
+  const normalized = path.posix.normalize(`/${urlPath}`);
+  const hasHiddenPart = normalized.split('/').some((part) => part.startsWith('.'));
+  return hasHiddenPart || normalized.includes('\0') ? null : normalized;
 }
 
 function sendFile(res, filePath, statusCode = 200) {
@@ -45,10 +55,15 @@ function sendFile(res, filePath, statusCode = 200) {
 
 const server = http.createServer((req, res) => {
   const requestedPath = safePath(req.url || '/');
+  if (!requestedPath) {
+    sendFile(res, path.join(rootDir, '404.html'), 404);
+    return;
+  }
+
   const basePath = requestedPath === '/' ? '/index.html' : requestedPath;
   const fullPath = path.join(rootDir, basePath);
 
-  const isInsideRoot = fullPath.startsWith(rootDir);
+  const isInsideRoot = fullPath.startsWith(rootDir + path.sep);
   if (!isInsideRoot) {
     sendFile(res, path.join(rootDir, '404.html'), 404);
     return;
@@ -76,6 +91,6 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(port, () => {
+server.listen(port, host, () => {
   console.log(`Servidor ativo em http://localhost:${port}`);
 });

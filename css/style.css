@@ -700,7 +700,7 @@ textarea:focus-visible{
     padding:90px 20px;
     text-align:center;
     color:var(--white);
-    background-image:linear-gradient(rgba(26,26,26,0.56), rgba(26,26,26,0.62)), url('../assets/imagens/iracema_mestre_lado.png');
+    background-image:linear-gradient(rgba(26,26,26,0.56), rgba(26,26,26,0.62)), url('../assets/imagens/iracema_mestre_lado.webp');
     background-size:cover;
     background-position:center 28%;
 }
@@ -1040,12 +1040,18 @@ body.dark-mode .trajetoria-section-title p{
     margin: .35rem 0;
 }
 
-.footer-bottom a {
-    color: rgba(247, 239, 233, 0.8);
-    text-decoration: none;
+.footer .footer-legal {
+    font-size: min(0.92rem, 3.2vw);
+    white-space: nowrap;
 }
 
-.footer-bottom a:hover {
+.footer .footer-legal a {
+    display: inline;
+    margin: 0;
+    color: rgba(247, 239, 233, 0.8);
+}
+
+.footer .footer-legal a:hover {
     color: #fff;
 }
 

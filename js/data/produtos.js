@@ -5,7 +5,7 @@ export const produtos = [
     categoria: 'Bolos e Doces',
     descricao: 'Preparado com ingredientes selecionados e acabamento elegante.',
     preco: 30000,
-    imagem: 'assets/imagens/bolo-tematico-3.jpg',
+    imagem: 'assets/imagens/bolo-tematico-3.webp',
     alt: 'Bolo premium decorado',
     etiqueta: 'Encomenda',
     destaque: true,
@@ -13,12 +13,12 @@ export const produtos = [
   },
   {
     id: 'bolo-amendoim',
-    nome: 'Bolo de Amendoin',
+    nome: 'Bolo de Amendoim',
     categoria: 'Bolos e Doces',
-    descricao: 'Delicioso bolo de amendoin com cobertura de açúcar e recheio cremoso.',
+    descricao: 'Delicioso bolo de amendoim com cobertura de açúcar e recheio cremoso.',
     preco: 25000,
-    imagem: 'assets/imagens/bolo-de-amendoin.jpg',
-    alt: 'Bolo de amendoin com cobertura de açúcar',
+    imagem: 'assets/imagens/bolo-de-amendoim.webp',
+    alt: 'Bolo de amendoim com cobertura de açúcar',
     etiqueta: 'Popular',
     destaque: true,
     palavras: ['bolo', 'amendoim', 'amendoin', 'caseiro', 'popular']
@@ -29,7 +29,7 @@ export const produtos = [
     categoria: 'Bolos e Doces',
     descricao: 'Bolo de coco com cobertura delicada, recheio cremoso e ingredientes selecionados.',
     preco: 25000,
-    imagem: 'assets/imagens/bolo-de-coco.jpg',
+    imagem: 'assets/imagens/bolo-de-coco.webp',
     alt: 'Bolo de coco com cobertura de coco ralado',
     etiqueta: 'Encomenda',
     destaque: true,
@@ -41,7 +41,7 @@ export const produtos = [
     categoria: 'Bolos e Doces',
     descricao: 'Bolos elegantes, personalizados e preparados para celebrar datas especiais.',
     preco: 30000,
-    imagem: 'assets/imagens/bolo-aniversario.jpg',
+    imagem: 'assets/imagens/bolo-aniversario.webp',
     alt: 'Bolo de aniversário personalizado',
     etiqueta: 'Encomenda',
     palavras: ['bolo', 'aniversario', 'personalizado', 'celebracao']
@@ -52,7 +52,7 @@ export const produtos = [
     categoria: 'Bolos e Doces',
     descricao: 'Bolo de chocolate elegante, personalizado e preparado para momentos especiais.',
     preco: 35000,
-    imagem: 'assets/imagens/bolo-chocolate-1.jpg',
+    imagem: 'assets/imagens/bolo-chocolate-1.webp',
     alt: 'Bolo de chocolate',
     etiqueta: 'Encomenda',
     palavras: ['bolo', 'chocolate', 'doces', 'especial']
@@ -63,7 +63,7 @@ export const produtos = [
     categoria: 'Bolos e Doces',
     descricao: 'Bolo de chocolate elegante, personalizado e preparado para momentos especiais.',
     preco: 30000,
-    imagem: 'assets/imagens/bolo-chocolate-2.jpg',
+    imagem: 'assets/imagens/bolo-chocolate-2.webp',
     alt: 'Bolo de chocolate',
     etiqueta: 'Encomenda',
     palavras: ['bolo', 'chocolate', 'doces', 'especial']
@@ -74,7 +74,7 @@ export const produtos = [
     categoria: 'Bolos e Doces',
     descricao: 'Bolo de chocolate elegante, personalizado e preparado para momentos especiais.',
     preco: 35000,
-    imagem: 'assets/imagens/bolo-chocolate-3.jpg',
+    imagem: 'assets/imagens/bolo-chocolate-3.webp',
     alt: 'Bolo de chocolate',
     etiqueta: 'Encomenda',
     palavras: ['bolo', 'chocolate', 'doces', 'especial']
@@ -85,7 +85,7 @@ export const produtos = [
     categoria: 'Bolos e Doces',
     descricao: 'Criações decoradas de acordo com o tema, estilo e ocasião escolhidos.',
     preco: 30000,
-    imagem: 'assets/imagens/bolo-tematico-3.jpg',
+    imagem: 'assets/imagens/bolo-tematico-3.webp',
     alt: 'Bolo de frutas decorado',
     etiqueta: 'Personalizado',
     palavras: ['bolo', 'frutas', 'tematico', 'decorado']
@@ -96,7 +96,7 @@ export const produtos = [
     categoria: 'Bolos e Doces',
     descricao: 'Saboroso, delicado e perfeito para acompanhar café ou chá.',
     preco: 25000,
-    imagem: 'assets/imagens/bolo-simples.jpg',
+    imagem: 'assets/imagens/bolo-simples.webp',
     alt: 'Bolo simples',
     palavras: ['bolo', 'simples', 'caseiro', 'cafe', 'cha']
   },
@@ -104,10 +104,10 @@ export const produtos = [
     id: 'donuts',
     nome: 'Donuts',
     categoria: 'Bolos e Doces',
-    descricao: 'Massa leve, cobertura delicada e apresentacao perfeita para partilhar.',
+    descricao: 'Massa leve, cobertura delicada e apresentação perfeita para partilhar.',
     preco: 10000,
     unidade: '12 Unidades',
-    imagem: 'assets/imagens/donuts.jpg',
+    imagem: 'assets/imagens/donuts.webp',
     alt: 'Donuts com cobertura artesanal',
     palavras: ['donuts', 'cobertura', 'partilhar']
   },
@@ -129,7 +129,7 @@ export const produtos = [
     descricao: 'Intenso, cremoso e ideal para uma pausa doce.',
     preco: 20000,
     unidade: '12 Unidades',
-    imagem: 'assets/imagens/mini-bolo-chocolate.jpg',
+    imagem: 'assets/imagens/mini-bolo-chocolate.webp',
     alt: 'Mini bolo de chocolate',
     palavras: ['mini', 'bolo', 'chocolate', 'doce']
   },
@@ -140,7 +140,7 @@ export const produtos = [
     descricao: 'Fresco, aromático e com o equilíbrio certo entre doce e ácido.',
     preco: 20000,
     unidade: '12 Unidades',
-    imagem: 'assets/imagens/mini-bolo-maracuja.jpg',
+    imagem: 'assets/imagens/mini-bolo-maracuja.webp',
     alt: 'Mini bolo de maracujá',
     palavras: ['mini', 'bolo', 'maracuja', 'fresco']
   },
@@ -151,7 +151,7 @@ export const produtos = [
     descricao: 'Sabor caseiro, textura macia e presença marcante do amendoim.',
     preco: 20000,
     unidade: '12 Unidades',
-    imagem: 'assets/imagens/mini-bolo-amendoim.jpg',
+    imagem: 'assets/imagens/mini-bolo-amendoim.webp',
     alt: 'Mini bolo de amendoim',
     palavras: ['mini', 'bolo', 'amendoim', 'caseiro']
   },
@@ -162,7 +162,7 @@ export const produtos = [
     descricao: 'Clássico cremoso servido em porções delicadas.',
     preco: 8000,
     unidade: '12 Unidades',
-    imagem: 'assets/imagens/tijelinhas-arroz-doce.jpg',
+    imagem: 'assets/imagens/tijelinhas-arroz-doce.webp',
     alt: 'Tijelinhas de arroz doce',
     palavras: ['tijelinhas', 'arroz', 'doce', 'cremoso']
   },
@@ -173,7 +173,7 @@ export const produtos = [
     descricao: 'Crocantes, delicadas e perfeitas para acompanhar café ou chá.',
     preco: 8000,
     unidade: '1 Kg',
-    imagem: 'assets/imagens/bolachas.avif',
+    imagem: 'assets/imagens/bolachas.webp',
     alt: 'Bolachas artesanais',
     palavras: ['bolachas', 'crocantes', 'cafe', 'cha']
   },
@@ -204,7 +204,7 @@ export const produtos = [
     descricao: 'Pequenas, elegantes e preparadas com recheios delicados.',
     preco: 27000,
     unidade: '12 Unidades',
-    imagem: 'assets/imagens/tarteletes.jpg',
+    imagem: 'assets/imagens/tarteletes.webp',
     alt: 'Tarteletes doces',
     palavras: ['tarteletes', 'doces', 'recheios']
   },
@@ -226,7 +226,7 @@ export const produtos = [
     descricao: 'Pizzas pequenas, crocantes e recheadas com ingredientes saborosos.',
     preco: 12000,
     unidade: '15 Unidades',
-    imagem: 'assets/imagens/minipizzas.jpg',
+    imagem: 'assets/imagens/minipizzas.webp',
     alt: 'Mini pizzas',
     etiqueta: 'Salgados diversos',
     palavras: ['mini', 'pizzas', 'salgados', 'recheadas']
@@ -250,7 +250,7 @@ export const produtos = [
     descricao: 'Salgados dourados, cremosos por dentro e crocantes por fora.',
     preco: 10000,
     unidade: '12 Unidades',
-    imagem: 'assets/imagens/coxinha_simples.jpg',
+    imagem: 'assets/imagens/coxinha_simples.webp',
     alt: 'Coxinhas simples',
     etiqueta: 'Salgados diversos',
     palavras: ['coxinhas', 'salgados', 'douradas']
@@ -262,7 +262,7 @@ export const produtos = [
     descricao: 'Tradicionais, delicados e finalizados com açúcar.',
     preco: 5000,
     unidade: '12 Unidades',
-    imagem: 'assets/imagens/charutos-acucar.jpg',
+    imagem: 'assets/imagens/charutos-acucar.webp',
     alt: 'Charutos com açúcar',
     palavras: ['charutos', 'acucar', 'tradicionais']
   },
@@ -273,7 +273,7 @@ export const produtos = [
     descricao: 'Textura suave com acabamento aromático de coco.',
     preco: 5000,
     unidade: '12 Unidades',
-    imagem: 'assets/imagens/charutos-coco.jpg',
+    imagem: 'assets/imagens/charutos-coco.webp',
     alt: 'Charutos com coco',
     palavras: ['charutos', 'coco', 'aromaticos']
   },
@@ -284,7 +284,7 @@ export const produtos = [
     descricao: 'Casca leve, miolo macio e preparo fresco.',
     preco: 2000,
     unidade: '20 Unidades',
-    imagem: 'assets/imagens/pao-frances.avif',
+    imagem: 'assets/imagens/pao-frances.webp',
     alt: 'Pão francês',
     palavras: ['pao', 'frances', 'casca', 'miolo']
   },
