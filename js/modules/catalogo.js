@@ -123,7 +123,7 @@ export function iniciarCatalogo(produtos, pesquisar) {
         esperaUrl = setTimeout(gravarUrl, esperar ? 600 : 0);
     };
 
-    // Endereços como produtos.html#produto-bolo-coco vão direitos ao produto.
+    // Endereços como produtos#produto-bolo-coco vão direitos ao produto.
     const irParaProduto = () => {
         let id = '';
         try {
@@ -184,10 +184,14 @@ export function iniciarCatalogo(produtos, pesquisar) {
         }
     });
 
+    const jaEscrito = input.value;
     lerUrl();
+    estado.q ||= jaEscrito; // escrito antes de os produtos chegarem
+    input.value = estado.q;
+
     if (!irParaProduto()) {
         mostrar();
-        if (estado.q || estado.categoria) {
+        if ((estado.q || estado.categoria) && window.scrollY < 1) {
             barra.scrollIntoView({ behavior: 'instant', block: 'start' });
         }
     }

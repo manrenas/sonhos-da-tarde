@@ -4,7 +4,7 @@ const path = require('path');
 
 const port = process.env.PORT || 8000;
 const host = process.env.HOST || '127.0.0.1';
-const rootDir = __dirname;
+const rootDir = path.resolve(process.argv[2] || __dirname); // ou outra pasta: node server.js _site
 
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
@@ -19,6 +19,7 @@ const mimeTypes = {
   '.webp': 'image/webp',
   '.avif': 'image/avif',
   '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
   '.map': 'application/json; charset=utf-8'
@@ -48,7 +49,7 @@ function sendFile(res, filePath, statusCode = 200) {
 
     const ext = path.extname(filePath).toLowerCase();
     const contentType = mimeTypes[ext] || 'application/octet-stream';
-    res.writeHead(statusCode, { 'Content-Type': contentType });
+    res.writeHead(statusCode, { 'Content-Type': contentType, 'Cache-Control': 'no-cache' });
     res.end(data);
   });
 }
@@ -66,6 +67,20 @@ const server = http.createServer((req, res) => {
   const isInsideRoot = fullPath.startsWith(rootDir + path.sep);
   if (!isInsideRoot) {
     sendFile(res, path.join(rootDir, '404.html'), 404);
+    return;
+  }
+
+  // Endereços sem .html, como no Cloudflare Pages.
+  const query = (req.url.match(/\?.*/) || [''])[0];
+  const limpo = requestedPath.replace(/(^|\/)index\.html$/, '$1').replace(/(.)\.html$/, '$1');
+  if (limpo !== requestedPath && fs.existsSync(fullPath)) {
+    res.writeHead(308, { Location: limpo + query });
+    res.end();
+    return;
+  }
+
+  if (!path.extname(fullPath) && fs.existsSync(`${fullPath}.html`)) {
+    sendFile(res, `${fullPath}.html`, 200);
     return;
   }
 

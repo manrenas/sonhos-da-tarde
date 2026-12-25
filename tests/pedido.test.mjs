@@ -40,8 +40,8 @@ test('"a partir de" só no Bolo de Aniversário e no Bolo Premium, e passa para 
 
 test('produtos com o mesmo nome levam o link que os distingue', () => {
     const mensagem = mensagemPedido(pedido({ 'bolo-chocolate-1': 1, 'bolo-chocolate-3': 1, 'bolo-coco': 1 }));
-    assert.match(mensagem, /produtos\.html#produto-bolo-chocolate-1\n/);
-    assert.match(mensagem, /produtos\.html#produto-bolo-chocolate-3\n/);
+    assert.match(mensagem, /produtos#produto-bolo-chocolate-1\n/);
+    assert.match(mensagem, /produtos#produto-bolo-chocolate-3\n/);
     assert.equal(mensagem.match(/https:/g).length, 2);
     assert.equal(recebida(mensagem), mensagem);
 });

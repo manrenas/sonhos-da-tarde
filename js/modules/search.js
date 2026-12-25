@@ -185,7 +185,7 @@ export function criarPesquisa(produtos, sinonimos = {}) {
 /* ---------- Sugestões no cabeçalho ---------- */
 
 export function linkProduto(produto) {
-    return `produtos.html#produto-${encodeURIComponent(produto.id)}`;
+    return `produtos#produto-${encodeURIComponent(produto.id)}`;
 }
 
 function sugestaoHtml(produto, indice) {
@@ -198,7 +198,8 @@ function sugestaoHtml(produto, indice) {
     `;
 }
 
-export function iniciarPesquisa(pesquisar) {
+// Funciona antes de os produtos chegarem: "carregar" pede-os e "usar" entrega o motor de pesquisa.
+export function iniciarPesquisa(carregar) {
     const wrapper = document.querySelector('[data-search]');
     const form = document.querySelector('[data-search-form]');
     const input = document.querySelector('[data-search-input]');
@@ -206,7 +207,7 @@ export function iniciarPesquisa(pesquisar) {
     const toggle = document.querySelector('[data-search-toggle]');
 
     if (!wrapper || !form || !input || !lista || !toggle) {
-        return;
+        return null;
     }
 
     // Na página de produtos há um campo próprio, que filtra a página toda.
@@ -217,10 +218,12 @@ export function iniciarPesquisa(pesquisar) {
             campoDaPagina.focus({ preventScroll: true });
             campoDaPagina.scrollIntoView({ block: 'center' });
         });
-        return;
+        return null;
     }
 
     let ativa = -1;
+    let pesquisar = null;
+    let falha = false;
 
     lista.id = 'search-suggestions';
     lista.setAttribute('role', 'listbox');
@@ -232,12 +235,14 @@ export function iniciarPesquisa(pesquisar) {
     input.autocomplete = 'off';
     lista.insertAdjacentHTML('afterend', `
         <p class="search-status" role="status" data-search-status></p>
-        <a class="search-all" href="produtos.html" data-search-all hidden>Ver todos os resultados</a>
+        <button class="search-all" type="button" data-search-retry hidden>Tentar de novo</button>
+        <a class="search-all" href="produtos" data-search-all hidden>Ver todos os resultados</a>
     `);
 
     const estado = wrapper.querySelector('[data-search-status]');
     const verTodos = wrapper.querySelector('[data-search-all]');
-    const linkResultados = () => `produtos.html?q=${encodeURIComponent(input.value.trim())}`;
+    const tentar = wrapper.querySelector('[data-search-retry]');
+    const linkResultados = () => `produtos?q=${encodeURIComponent(input.value.trim())}`;
 
     const marcar = (indice) => {
         const opcoes = [...lista.children];
@@ -254,7 +259,7 @@ export function iniciarPesquisa(pesquisar) {
 
     const mostrar = () => {
         const consulta = input.value.trim();
-        const resultados = consulta ? pesquisar(consulta) : [];
+        const resultados = consulta && pesquisar ? pesquisar(consulta) : [];
 
         lista.innerHTML = resultados.slice(0, MAX_SUGESTOES).map(sugestaoHtml).join('');
         input.setAttribute('aria-expanded', String(resultados.length > 0));
@@ -262,8 +267,14 @@ export function iniciarPesquisa(pesquisar) {
         verTodos.href = linkResultados();
         marcar(-1);
 
-        if (!consulta) {
+        tentar.hidden = !falha;
+
+        if (falha) {
+            estado.textContent = 'Não foi possível carregar os produtos.';
+        } else if (!consulta) {
             estado.textContent = '';
+        } else if (!pesquisar) {
+            estado.textContent = 'A carregar os produtos…';
         } else if (!resultados.length) {
             estado.textContent = `Sem resultados para “${consulta}”.`;
         } else {
@@ -275,6 +286,9 @@ export function iniciarPesquisa(pesquisar) {
         wrapper.classList.add('is-open');
         toggle.setAttribute('aria-expanded', 'true');
         input.focus();
+        if (!pesquisar) {
+            carregar();
+        }
         mostrar();
     };
 
@@ -287,6 +301,13 @@ export function iniciarPesquisa(pesquisar) {
 
     toggle.addEventListener('click', () => (wrapper.classList.contains('is-open') ? fechar() : abrir()));
     input.addEventListener('input', mostrar);
+    tentar.addEventListener('click', () => {
+        input.focus();
+        carregar();
+    });
+
+    // Ao voltar atrás, a página aparece com a pesquisa fechada.
+    window.addEventListener('pagehide', fechar);
 
     input.addEventListener('keydown', (event) => {
         const total = lista.children.length;
@@ -306,7 +327,7 @@ export function iniciarPesquisa(pesquisar) {
         if (escolhida) {
             window.location.href = escolhida.dataset.href;
         } else {
-            window.location.href = input.value.trim() ? linkResultados() : 'produtos.html';
+            window.location.href = input.value.trim() ? linkResultados() : 'produtos';
         }
     });
 
@@ -336,4 +357,18 @@ export function iniciarPesquisa(pesquisar) {
             toggle.focus();
         }
     });
+
+    const mudar = (novaFalha, novaPesquisa = pesquisar) => {
+        falha = novaFalha;
+        pesquisar = novaPesquisa;
+        if (wrapper.classList.contains('is-open')) {
+            mostrar();
+        }
+    };
+
+    return {
+        aCarregar: () => mudar(false),
+        falhou: () => mudar(true),
+        usar: (motor) => mudar(false, motor)
+    };
 }

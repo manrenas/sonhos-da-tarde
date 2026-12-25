@@ -1,0 +1,7 @@
+# Cache no Cloudflare Pages. Sem regra (HTML, CSS, JS e produtos), o navegador confirma sempre se há versão nova.
+# As imagens e as letras são pedidas com "?v=" do conteúdo (scripts/juntar-site.mjs): se mudarem, muda o endereço.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff

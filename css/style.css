@@ -1,6 +1,7 @@
+/* Só com os caracteres do português (ver README). */
 @font-face{
     font-family:'Poppins';
-    src:url('../assets/fonts/Poppins/Poppins-Regular.ttf') format('truetype');
+    src:url('../assets/fonts/Poppins/Poppins-Regular.woff2') format('woff2');
     font-weight:400;
     font-style:normal;
     font-display:swap;
@@ -8,7 +9,7 @@
 
 @font-face{
     font-family:'Poppins';
-    src:url('../assets/fonts/Poppins/Poppins-Medium.ttf') format('truetype');
+    src:url('../assets/fonts/Poppins/Poppins-Medium.woff2') format('woff2');
     font-weight:500;
     font-style:normal;
     font-display:swap;
@@ -16,14 +17,57 @@
 
 @font-face{
     font-family:'Poppins';
-    src:url('../assets/fonts/Poppins/Poppins-Bold.ttf') format('truetype');
+    src:url('../assets/fonts/Poppins/Poppins-Bold.woff2') format('woff2');
     font-weight:700;
     font-style:normal;
     font-display:swap;
 }
 
+/* Letra que se vê até a Poppins chegar, com as mesmas medidas, para o texto não mudar de linha.
+   A primeira serve computador e iPhone; a segunda, Android. */
+@font-face{
+    font-family:'Poppins Provisória';
+    src:local('Arial'), local('Helvetica Neue'), local('Liberation Sans');
+    font-weight:400 500;
+    size-adjust:112%;
+    ascent-override:93.7%;
+    descent-override:31.2%;
+    line-gap-override:8.9%;
+}
+
+@font-face{
+    font-family:'Poppins Provisória';
+    src:local('Arial Bold'), local('Arial-BoldMT'), local('HelveticaNeue-Bold'), local('Liberation Sans Bold');
+    font-weight:700;
+    size-adjust:107%;
+    ascent-override:98.2%;
+    descent-override:32.7%;
+    line-gap-override:9.3%;
+}
+
+@font-face{
+    font-family:'Poppins Provisória Android';
+    src:local('Roboto'), local('Roboto Regular');
+    font-weight:400 500;
+    size-adjust:112.8%;
+    ascent-override:93.1%;
+    descent-override:31%;
+    line-gap-override:8.9%;
+}
+
+@font-face{
+    font-family:'Poppins Provisória Android';
+    src:local('Roboto Bold'), local('Roboto-Bold'), local('Roboto');
+    font-weight:700;
+    size-adjust:113.7%;
+    ascent-override:92.3%;
+    descent-override:30.8%;
+    line-gap-override:8.8%;
+}
+
 :root{
     color-scheme:light;
+    --logo:url('../assets/imagens/logo-tema-claro.webp'); /* scripts/juntar-site.mjs embute os dois no CSS */
 
     /* Mudam com o tema (ver .dark-mode logo abaixo) */
     --fundo:#f8f3ef;             /* fundo da página */
@@ -65,9 +109,10 @@
     --container:min(1120px, calc(100% - 40px));
 }
 
-/* A classe é posta no <html> por js/tema.js, antes de a página ser desenhada. */
+/* A classe é posta no <html> por js/inicio.js, antes de a página ser desenhada. */
 .dark-mode{
     color-scheme:dark;
+    --logo:url('../assets/imagens/logo-tema-escuro.webp');
     --fundo:#171110;
     --seccao:#171110;
     --seccao-suave:#1c1513;
@@ -101,10 +146,6 @@
     .dark-mode{ --vidro:#1e1512; --vidro-forte:#221815; }
 }
 
-.dark-mode .logo{
-    content:url('../assets/imagens/logo_claro.webp');
-}
-
 *{
     margin:0;
     padding:0;
@@ -113,11 +154,12 @@
 
 html{
     scroll-behavior:smooth;
+    -webkit-tap-highlight-color:transparent; /* em vez disso, há o estado "pressionado" */
 }
 
 body{
     min-width:320px;
-    font-family:'Poppins', Arial, sans-serif;
+    font-family:'Poppins', 'Poppins Provisória', 'Poppins Provisória Android', Arial, sans-serif;
     background:var(--fundo);
     color:var(--texto);
     line-height:1.7;
@@ -193,8 +235,10 @@ textarea:focus-visible{
 }
 
 .logo{
+    display:block;
     width:75px;
-    height:auto;
+    aspect-ratio:268 / 180;
+    background:var(--logo) center / contain no-repeat;
     transition:transform .25s var(--curva);
 }
 
@@ -257,15 +301,21 @@ textarea:focus-visible{
     display:block;
     width:20px;
     height:20px;
-    background:currentColor;
-    -webkit-mask:var(--icone) center / contain no-repeat;
-    mask:var(--icone) center / contain no-repeat;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:2.2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
 }
 
-.icone-lupa{ --icone:url('../assets/icones/lupa.svg'); }
-.icone-lista{ --icone:url('../assets/icones/lista.svg'); }
-.icone-tema{ --icone:url('../assets/icones/lua.svg'); }
-.dark-mode .icone-tema{ --icone:url('../assets/icones/sol.svg'); }
+.icone-sol,
+.dark-mode .icone-lua{
+    display:none;
+}
+
+.dark-mode .icone-sol{
+    display:block;
+}
 
 /* Três barras que se transformam num X. */
 .barras{
@@ -396,7 +446,7 @@ textarea:focus-visible{
         gap:8px;
     }
 
-    /* A classe "js" é posta por js/tema.js. */
+    /* A classe "js" é posta por js/inicio.js. */
     .js .menu-toggle{
         display:inline-flex;
     }
@@ -531,16 +581,6 @@ textarea:focus-visible{
     }
 }
 
-/* Entrada ao rolar a página. Fica antes dos cards, para o hover deles valer mais. */
-.js .fade-in:not(.is-visible){
-    opacity:0;
-    transform:translateY(18px);
-}
-
-.fade-in{
-    transition:opacity .6s var(--curva), transform .6s var(--curva);
-}
-
 /* ===================================================
    Cards: contorno fino e sombra em camadas
    =================================================== */
@@ -593,6 +633,7 @@ textarea:focus-visible{
 
 .hero{
     min-height:calc(100vh - 104px);
+    background-color:#6a5a4c; /* tom da foto, enquanto não chega */
     background-image:url('../assets/imagens/padaria.webp');
     background-size:cover;
     background-position:center;
@@ -649,8 +690,10 @@ textarea:focus-visible{
     transition:transform .25s var(--curva), background .25s var(--curva), color .25s var(--curva), border-color .25s var(--curva);
 }
 
-.btn:hover{
-    transform:translateY(-3px);
+@media (hover:hover){
+    .btn:hover{
+        transform:translateY(-3px);
+    }
 }
 
 .btn-primary{
@@ -659,8 +702,10 @@ textarea:focus-visible{
     box-shadow:0 12px 26px rgba(212,164,55,0.25);
 }
 
-.btn-primary:hover{
-    background:var(--dourado-hover);
+@media (hover:hover){
+    .btn-primary:hover{
+        background:var(--dourado-hover);
+    }
 }
 
 .btn-outline{
@@ -669,9 +714,11 @@ textarea:focus-visible{
     background:rgba(255,255,255,0.08);
 }
 
-.btn-outline:hover{
-    background:var(--texto-sobre-escuro);
-    color:var(--texto-sobre-claro);
+@media (hover:hover){
+    .btn-outline:hover{
+        background:var(--texto-sobre-escuro);
+        color:var(--texto-sobre-claro);
+    }
 }
 
 .text-link{
@@ -809,9 +856,11 @@ textarea:focus-visible{
 }
 
 /* A foto dissolve-se na cor do card. Só máscara, sem desfoque: são 28 cards. */
-.produto-card img{
+.produto-card img,
+.provisorio-foto{
     width:100%;
     height:290px;
+    background:var(--realce); /* enquanto a foto não chega */
     object-fit:cover;
     -webkit-mask-image:linear-gradient(to bottom, #000 80%, rgba(0,0,0,.55) 90%, transparent 100%);
     mask-image:linear-gradient(to bottom, #000 80%, rgba(0,0,0,.55) 90%, transparent 100%);
@@ -866,11 +915,6 @@ textarea:focus-visible{
     gap:10px;
     margin-top:auto;
     padding-top:6px;
-}
-
-/* Reserva o lugar dos destaques enquanto os produtos carregam. */
-[data-featured-products]:empty{
-    min-height:620px;
 }
 
 .produto-etiqueta{
@@ -1140,6 +1184,7 @@ textarea:focus-visible{
     padding:90px 20px;
     text-align:center;
     color:var(--texto-sobre-escuro);
+    background-color:#6a5a4c;
     background-image:linear-gradient(rgba(26,26,26,0.56), rgba(26,26,26,0.62)), url('../assets/imagens/iracema_mestre_lado.webp');
     background-size:cover;
     background-position:center 28%;
@@ -1526,8 +1571,10 @@ textarea:focus-visible{
     transition:transform .25s var(--curva), opacity .2s var(--curva), visibility .2s var(--curva);
 }
 
-.whatsapp:hover{
-    transform:scale(1.08);
+@media (hover:hover){
+    .whatsapp:hover{
+        transform:scale(1.08);
+    }
 }
 
 .whatsapp img{
@@ -1622,7 +1669,8 @@ textarea:focus-visible{
         grid-template-columns:1fr;
     }
 
-    .produto-card img{
+    .produto-card img,
+    .provisorio-foto{
         height:252px;
     }
 
@@ -1763,9 +1811,11 @@ textarea:focus-visible{
     border-color:transparent;
 }
 
-.slide-content .btn:hover{
-    background:var(--dourado);
-    color:var(--texto-sobre-dourado);
+@media (hover:hover){
+    .slide-content .btn:hover{
+        background:var(--dourado);
+        color:var(--texto-sobre-dourado);
+    }
 }
 
 /* Setas junto ao texto, fora da fotografia. */
@@ -1786,10 +1836,12 @@ textarea:focus-visible{
     transition:transform 0.25s var(--curva), background 0.25s var(--curva);
 }
 
-.hero-carousel .prev:hover,
-.hero-carousel .next:hover{
-    transform:scale(1.04);
-    background:var(--superficie);
+@media (hover:hover){
+    .hero-carousel .prev:hover,
+    .hero-carousel .next:hover{
+        transform:scale(1.04);
+        background:var(--superficie);
+    }
 }
 
 /* Computador: foto à esquerda, texto à direita. */
@@ -2028,6 +2080,9 @@ textarea:focus-visible{
 }
 
 .search-all{
+    border:0;
+    background:none;
+    text-align:left;
     padding:8px 10px;
     color:var(--dourado-vidro);
     font-weight:700;
@@ -2103,8 +2158,10 @@ textarea:focus-visible{
     cursor:pointer;
 }
 
-.filtro:hover{
-    border-color:var(--dourado-texto);
+@media (hover:hover){
+    .filtro:hover{
+        border-color:var(--dourado-texto);
+    }
 }
 
 .filtro[aria-pressed="true"]{
@@ -2122,6 +2179,7 @@ textarea:focus-visible{
 }
 
 .catalogo-contador{
+    min-height:1.7em;
     margin-top:16px;
     color:var(--texto-suave);
     text-align:center;
@@ -2130,6 +2188,7 @@ textarea:focus-visible{
 
 .catalogo-resultados{
     width:var(--container);
+    min-height:80vh; /* com poucos resultados, o rodapé não sobe para o ecrã */
     margin:0 auto;
 }
 
@@ -2200,9 +2259,11 @@ textarea:focus-visible{
     transform:translateY(0);
 }
 
-.scroll-top-btn:hover{
-    background:var(--dourado);
-    color:var(--texto-sobre-dourado);
+@media (hover:hover){
+    .scroll-top-btn:hover{
+        background:var(--dourado);
+        color:var(--texto-sobre-dourado);
+    }
 }
 
 .whatsapp.recolhido,
@@ -2247,11 +2308,18 @@ textarea:focus-visible{
     transition:background .2s var(--curva), color .2s var(--curva), border-color .2s var(--curva);
 }
 
-.btn-outline-dark:hover,
 .btn-outline-dark.active{
     background:var(--dourado);
     border-color:var(--dourado);
     color:var(--texto-sobre-dourado);
+}
+
+@media (hover:hover){
+    .btn-outline-dark:hover{
+        background:var(--dourado);
+        border-color:var(--dourado);
+        color:var(--texto-sobre-dourado);
+    }
 }
 
 .gallery-grid{
@@ -2264,6 +2332,7 @@ textarea:focus-visible{
 
 
 .gallery-card img{
+    background:var(--realce);
     width:100%;
     height:200px;
     object-fit:cover;
@@ -2300,6 +2369,7 @@ textarea:focus-visible{
 }
 
 .blog-card img{
+    background:var(--realce);
     width:100%;
     height:210px;
     object-fit:cover;
@@ -2581,7 +2651,150 @@ textarea:focus-visible{
     }
 }
 
+/* ===================================================
+   Enquanto carrega, ao tocar e ao trocar de página
+   =================================================== */
+
+/* Cartões provisórios: têm o texto de um produto, transparente, para ocuparem o mesmo espaço. */
+.provisorio,
+.provisorio *{
+    color:transparent !important;
+    pointer-events:none;
+    user-select:none;
+}
+
+.provisorio i{
+    font-style:normal;
+}
+
+.provisorio-foto{
+    display:block;
+}
+
+.provisorio :is(h3, h2, .produto-info p, .produto-preco, strong, .lista-item-acoes span){
+    align-self:flex-start;
+    border-radius:8px;
+    background:var(--realce);
+}
+
+.produto-card.provisorio p,
+.lista-item.provisorio p{
+    border-radius:8px;
+    background:var(--realce);
+}
+
+.provisorio .btn,
+.filtro.provisorio{
+    border-color:transparent;
+    background:var(--realce);
+    box-shadow:none;
+}
+
+.filtro.provisorio{
+    display:inline-flex;
+    align-items:center;
+    font-style:normal;
+}
+
+.lista-item.provisorio .quantity-control{
+    width:132px;
+    height:34px;
+    border-radius:999px;
+    background:var(--realce);
+}
+
+/* A página de produtos é comprida: assim o rodapé e a posição de scroll não mudam. */
+.categoria-produtos.a-carregar{
+    min-height:calc(28 / 3 * 600px);
+}
+
+@media (max-width:1100px){
+    .categoria-produtos.a-carregar{ min-height:calc(28 / 2 * 600px); }
+}
+
+@media (max-width:760px){
+    .categoria-produtos.a-carregar{ min-height:calc(28 * 530px); }
+}
+
+#lista-resumo.a-carregar{
+    visibility:hidden;
+}
+
+html:not(.js) .provisorio,
+html:not(.js) .a-carregar{
+    display:none;
+}
+
+.aviso{
+    grid-column:1 / -1;
+    padding:28px 20px;
+    border-radius:var(--radius);
+    background:var(--superficie);
+    box-shadow:0 0 0 1px var(--linha);
+    text-align:center;
+}
+
+.aviso a{
+    color:var(--dourado-texto);
+    font-weight:700;
+}
+
+.aviso-acoes{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:12px;
+    margin-top:18px;
+}
+
+/* Pressionado: discreto, igual em todos. O foco do teclado não muda. */
+:is(.btn, .filtro, .header-btn, .cart-btn, .menu-toggle, .whatsapp, .scroll-top-btn, .prev, .next, .quantity-control button):active{
+    transform:scale(.96);
+    transition-duration:.08s;
+}
+
+:is(.logo-area, .footer a, .faq-question, .text-link, .remove-cart-item, .search-suggestion, .search-all):active{
+    opacity:.6;
+}
+
+.js .nav a:active,
+.js .nav a.escolhida{
+    color:var(--dourado-vidro);
+}
+
+.js .nav .menu-pedido:active{
+    color:var(--texto-sobre-dourado);
+    background:var(--dourado-hover);
+}
+
+/* Troca de página: o conteúdo cruza-se e o cabeçalho fica parado. Sem suporte, a troca é a normal. */
+@view-transition{
+    navigation:auto;
+}
+
+.header{
+    view-transition-name:cabecalho;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*){
+    animation-duration:.18s;
+    animation-timing-function:var(--curva);
+}
+
+/* A fotografia do cabeçalho não leva o desfoque do vidro: repõe-se aqui. */
+::view-transition-group(cabecalho){
+    z-index:1;
+    -webkit-backdrop-filter:var(--vidro-desfoque);
+    backdrop-filter:var(--vidro-desfoque);
+}
+
 @media (prefers-reduced-motion:reduce){
+    @view-transition{
+        navigation:none;
+    }
+
     html{
         scroll-behavior:auto;
     }

@@ -15,10 +15,20 @@ export function iniciarMenu() {
         document.documentElement.classList.toggle("menu-aberto", abrir);
         toggle.setAttribute("aria-expanded", String(abrir));
         toggle.setAttribute("aria-label", abrir ? "Fechar menu" : "Abrir menu");
+        links.forEach((link) => link.classList.remove("escolhida"));
     }
 
     toggle.addEventListener("click", () => mostrar(!aberto()));
-    links.forEach((link) => link.addEventListener("click", () => mostrar(false)));
+
+    // A opção escolhida fica marcada e o menu aberto até a página nova aparecer.
+    // O WhatsApp e os links abertos noutro separador não mudam a página: aí, fecha.
+    links.forEach((link) => link.addEventListener("click", ({ ctrlKey, metaKey, shiftKey }) => {
+        if (link.target === "_blank" || ctrlKey || metaKey || shiftKey) {
+            mostrar(false);
+        } else if (aberto()) {
+            links.forEach((outro) => outro.classList.toggle("escolhida", outro === link));
+        }
+    }));
 
     // Tocar fora fecha, incluindo no botão da pesquisa. A pesquisa faz o mesmo ao abrir o menu.
     document.addEventListener("click", ({ target }) => {
@@ -47,6 +57,6 @@ export function iniciarMenu() {
 
     // Ao rodar o telemóvel ou alargar a janela, a página não pode ficar bloqueada.
     telemovel.addEventListener("change", () => mostrar(false));
-    // Nem ao voltar atrás para uma página que ficou com o menu aberto.
+    // Ao voltar atrás, a página aparece com o menu fechado.
     window.addEventListener("pagehide", () => mostrar(false));
 }

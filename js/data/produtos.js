@@ -1,7 +1,7 @@
 let produtos = [];
 
 async function lerJson(ficheiro) {
-  const resposta = await fetch(new URL(`../../data/${ficheiro}`, import.meta.url));
+  const resposta = await fetch(`data/${ficheiro}`);
 
   if (!resposta.ok) {
     throw new Error(`${ficheiro}: ${resposta.status}`);

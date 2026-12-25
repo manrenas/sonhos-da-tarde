@@ -1,34 +1,21 @@
 export const CART_STORAGE_KEY = 'sonhos-cart';
 export const CART_UPDATED_EVENT = 'sonhos-cart-updated';
-const QUANTIDADE_MAXIMA = 999;
 
-function sanitizeItem(item) {
-    const quantity = Number(item?.quantity);
+// Ler e contar é com js/inicio.js, que também o faz antes de a página ser desenhada.
+export const readCart = () => window.sonhos.lerLista();
 
-    if (!item?.id || !Number.isFinite(quantity) || quantity < 1) {
-        return null;
-    }
+const avisar = () => window.dispatchEvent(new CustomEvent(CART_UPDATED_EVENT));
 
-    return {
-        id: String(item.id),
-        quantity: Math.min(QUANTIDADE_MAXIMA, Math.floor(quantity))
-    };
-}
-
-export function readCart() {
-    try {
-        const storedItems = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
-        return Array.isArray(storedItems) ? storedItems.map(sanitizeItem).filter(Boolean) : [];
-    } catch {
-        return [];
-    }
-}
-
+// Devolve false se o navegador não deixar guardar.
 export function writeCart(items) {
-    const sanitizedItems = Array.isArray(items) ? items.map(sanitizeItem).filter(Boolean) : [];
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(sanitizedItems));
-    window.dispatchEvent(new CustomEvent(CART_UPDATED_EVENT, { detail: sanitizedItems }));
-    return sanitizedItems;
+    try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    } catch {
+        return false;
+    }
+
+    avisar();
+    return true;
 }
 
 export function addCartItem(productId, quantity = 1) {
@@ -69,34 +56,24 @@ export function removeCartItem(productId) {
 }
 
 export function clearCart() {
-    localStorage.removeItem(CART_STORAGE_KEY);
-    window.dispatchEvent(new CustomEvent(CART_UPDATED_EVENT, { detail: [] }));
-}
-
-export function getCartCount() {
-    return readCart().reduce((sum, item) => sum + item.quantity, 0);
-}
-
-export function updateCartCount() {
-    const cartCount = document.querySelector('[data-cart-count]');
-
-    if (!cartCount) {
-        return;
-    }
-
-    const count = getCartCount();
-    cartCount.textContent = count;
-    cartCount.style.display = count > 0 ? 'inline-grid' : 'none';
+    return writeCart([]);
 }
 
 export function iniciarCart() {
-    updateCartCount();
-    window.addEventListener(CART_UPDATED_EVENT, updateCartCount);
+    window.sonhos.contar();
+    window.addEventListener(CART_UPDATED_EVENT, window.sonhos.contar);
 
     // A lista mudou noutro separador.
     window.addEventListener('storage', ({ key }) => {
         if (key === CART_STORAGE_KEY || key === null) {
-            window.dispatchEvent(new CustomEvent(CART_UPDATED_EVENT, { detail: readCart() }));
+            avisar();
+        }
+    });
+
+    // Ao voltar atrás, o navegador mostra a página como estava: a lista pode ter mudado.
+    window.addEventListener('pageshow', ({ persisted }) => {
+        if (persisted) {
+            avisar();
         }
     });
 }

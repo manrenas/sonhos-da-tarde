@@ -38,6 +38,7 @@ export function iniciarLista() {
         return;
     }
 
+    const vazia = document.querySelector('#lista-vazia');
     const total = document.querySelector('#lista-total');
     const enviar = document.querySelector('#lista-enviar');
 
@@ -48,11 +49,8 @@ export function iniciarLista() {
         const { acao, id } = itens.contains(document.activeElement) ? document.activeElement.dataset : {};
 
         resumo.hidden = !pedido.length;
-
-        if (!pedido.length) {
-            itens.innerHTML = '<p class="lista-vazia">A sua lista está vazia.</p><a class="btn btn-primary" href="produtos.html">Ver produtos</a>';
-            return;
-        }
+        resumo.classList.remove('a-carregar');
+        vazia.hidden = pedido.length > 0;
 
         itens.innerHTML = pedido.map(itemHtml).join('');
         total.textContent = textoTotal(pedido);
@@ -93,7 +91,12 @@ export function iniciarLista() {
     document.querySelector('#lista-limpar').addEventListener('click', clearCart);
 
     // Produtos que já não existem saem da lista.
-    writeCart(readCart().filter(({ id }) => produtoPorId(id)));
+    const guardados = readCart();
+    const existentes = guardados.filter(({ id }) => produtoPorId(id));
+    if (existentes.length < guardados.length) {
+        writeCart(existentes);
+    }
+
     window.addEventListener(CART_UPDATED_EVENT, mostrar);
     mostrar();
 }

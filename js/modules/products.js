@@ -3,19 +3,21 @@ import {
     produtoPorId,
     produtosEmDestaque
 } from '../data/produtos.js';
-import { addCartItem, updateCartCount } from './cart.js';
+import { addCartItem } from './cart.js';
 import { escapeHtml } from './html.js';
 import { mensagemProduto } from './pedido.js';
 import { linkWhatsApp } from './whatsapp.js';
 
 const ADICIONAR = 'Adicionar à lista';
+// O navegador bloqueia o armazenamento: o botão do WhatsApp, logo abaixo, funciona.
+const BLOQUEADO = 'Lista bloqueada no navegador';
+const esperas = new WeakMap();
 
-export function productCard(produto, { catalogo = false, fade = false } = {}) {
+export function productCard(produto, { catalogo = false } = {}) {
     const classes = [
         'produto-card',
         catalogo ? 'catalogo-card' : '',
-        produto.etiqueta ? 'destaque' : '',
-        fade ? 'fade-in' : ''
+        produto.etiqueta ? 'destaque' : ''
     ].filter(Boolean).join(' ');
 
     const etiqueta = produto.etiqueta
@@ -52,7 +54,7 @@ function renderFeaturedProducts() {
             ? requestedIds.map(produtoPorId).filter(Boolean)
             : featuredProducts;
 
-        container.innerHTML = products.map((produto) => productCard(produto, { fade: true })).join('');
+        container.innerHTML = products.map((produto) => productCard(produto)).join('');
     });
 }
 
@@ -70,18 +72,17 @@ function bindCartActions() {
             return;
         }
 
-        addCartItem(productId);
+        const guardado = addCartItem(productId);
+        button.textContent = guardado ? 'Adicionado' : BLOQUEADO;
 
-        button.textContent = 'Adicionado';
-
-        window.setTimeout(() => {
+        clearTimeout(esperas.get(button));
+        esperas.set(button, setTimeout(() => {
             button.textContent = ADICIONAR;
-        }, 1000);
+        }, guardado ? 1000 : 4000));
     });
 }
 
 export function iniciarProdutos() {
     renderFeaturedProducts();
     bindCartActions();
-    updateCartCount();
 }
