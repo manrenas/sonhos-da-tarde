@@ -1,7 +1,7 @@
-// Em telemóvel, os botões flutuantes escondem-se quando ficariam por cima de outro botão ou link.
+// Em telemóvel e tablet, os botões flutuantes escondem-se quando ficariam por cima de outro botão ou link.
 export function iniciarFlutuantes() {
     const flutuantes = [...document.querySelectorAll('.whatsapp, .scroll-top-btn')];
-    const telemovel = window.matchMedia('(max-width: 760px)');
+    const ecraPequeno = window.matchMedia('(max-width: 820px)');
     const FOLGA = 6;
     let pedido = 0;
 
@@ -11,7 +11,7 @@ export function iniciarFlutuantes() {
 
     const verificar = () => {
         pedido = 0;
-        const alvos = telemovel.matches
+        const alvos = ecraPequeno.matches
             ? [...document.querySelectorAll('main :is(a, button, input), .footer a')].map((alvo) => alvo.getBoundingClientRect())
             : [];
 
