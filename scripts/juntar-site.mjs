@@ -12,8 +12,8 @@ import { build, transform } from 'esbuild';
 const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const destino = path.resolve(process.argv[2] ?? path.join(raiz, '_site'));
 const FICHEIROS = ['robots.txt', 'sitemap.xml', '_headers'];
-// As letras originais e os ícones que já estão no HTML não são pedidos por nenhuma página.
-const DISPENSADOS = /^\.|\.ttf$|^README\.txt$|^(lista|lua|lupa|sol)\.svg$/;
+// As letras originais (.ttf) não são pedidas por nenhuma página.
+const DISPENSADOS = /^\.|\.ttf$|^README\.txt$/;
 
 const ler = (nome) => fs.readFile(path.join(raiz, nome), 'utf8');
 const gravar = async (nome, texto) => {

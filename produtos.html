@@ -102,6 +102,7 @@
                 <div class="catalogo-campo">
                     <label class="visually-hidden" for="catalogo-pesquisa">Pesquisar produtos</label>
                     <input id="catalogo-pesquisa" name="q" type="search" placeholder="Ex.: bolo de chocolate" autocomplete="off" enterkeyhint="search" data-catalogo-input>
+                    <script>document.getElementById("catalogo-pesquisa").value = new URLSearchParams(location.search).get("q") || "";</script>
                     <button class="filtro" type="button" data-catalogo-limpar hidden>Limpar</button>
                 </div>
                 <div class="catalogo-filtros" role="group" aria-label="Filtrar por categoria" data-catalogo-filtros><i class="filtro provisorio" aria-hidden="true">Todos</i><i class="filtro provisorio" aria-hidden="true">Bolos e Doces</i><i class="filtro provisorio" aria-hidden="true">Tortas e Tarteletes</i><i class="filtro provisorio" aria-hidden="true">Salgados</i><i class="filtro provisorio" aria-hidden="true">Charutos</i><i class="filtro provisorio" aria-hidden="true">Pão</i></div>

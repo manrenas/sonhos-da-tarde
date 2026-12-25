@@ -615,7 +615,7 @@ textarea:focus-visible{
 .gallery-card,
 .blog-card{
     overflow:hidden;
-    transition:opacity .6s var(--curva), transform .45s var(--curva), box-shadow .45s var(--curva);
+    transition:transform .45s var(--curva), box-shadow .45s var(--curva);
 }
 
 :is(.produto-card, .gallery-card, .blog-card) img{
@@ -2780,13 +2780,10 @@ html:not(.js) .a-carregar{
     background:var(--dourado-hover);
 }
 
-/* Troca de página: o conteúdo cruza-se e o cabeçalho fica parado. Sem suporte, a troca é a normal. */
+/* Troca de página: o conteúdo cruza-se e o cabeçalho, igual nas duas, vê-se parado. Sem suporte, a troca é a normal.
+   Não dar view-transition-name ao .header: impedia o vidro de desfocar a página, mesmo parada. */
 @view-transition{
     navigation:auto;
-}
-
-.header{
-    view-transition-name:cabecalho;
 }
 
 ::view-transition-group(*),
@@ -2794,13 +2791,6 @@ html:not(.js) .a-carregar{
 ::view-transition-new(*){
     animation-duration:.18s;
     animation-timing-function:var(--curva);
-}
-
-/* A fotografia do cabeçalho não leva o desfoque do vidro: repõe-se aqui. */
-::view-transition-group(cabecalho){
-    z-index:1;
-    -webkit-backdrop-filter:var(--vidro-desfoque);
-    backdrop-filter:var(--vidro-desfoque);
 }
 
 @media (prefers-reduced-motion:reduce){

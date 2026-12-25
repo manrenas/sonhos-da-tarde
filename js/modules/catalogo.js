@@ -184,10 +184,11 @@ export function iniciarCatalogo(produtos, pesquisar) {
         }
     });
 
-    const jaEscrito = input.value;
+    // O campo já tem o que vinha no endereço, ou o que se escreveu antes de os produtos chegarem.
+    const escrito = input.value;
     lerUrl();
-    estado.q ||= jaEscrito; // escrito antes de os produtos chegarem
-    input.value = estado.q;
+    estado.q = escrito;
+    input.value = escrito;
 
     if (!irParaProduto()) {
         mostrar();

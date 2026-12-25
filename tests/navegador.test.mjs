@@ -93,6 +93,30 @@ test('voltar atrás: contador atualizado, menu fechado', { skip }, () => comAba(
     assert.equal(await aba.avaliar('document.documentElement.classList.contains("menu-aberto")'), false);
 }));
 
+test('o vidro do cabeçalho e do menu desfoca a página', { skip }, () => comAba({}, async (aba) => {
+    await aba.ir('');
+    // Estas propriedades no .header isolavam o vidro que está lá dentro.
+    assert.deepEqual(await aba.avaliar(`(() => {
+        const { viewTransitionName, filter, opacity, backdropFilter, maskImage, mixBlendMode } = getComputedStyle(document.querySelector('.header'));
+        return [viewTransitionName, filter, opacity, backdropFilter, maskImage, mixBlendMode];
+    })()`), ['none', 'none', '1', 'none', 'none', 'normal']);
+    assert.match(await aba.avaliar('getComputedStyle(document.querySelector(".nav")).backdropFilter'), /blur/);
+}));
+
+test('o que se escreve antes de os produtos chegarem não se perde', { skip }, () => comAba({}, async (aba) => {
+    await aba.cdp('Network.setBlockedURLs', { urls: ['*produtos.json*'] });
+    await aba.ir('produtos?q=bolo');
+    assert.equal(await aba.avaliar('document.querySelector("[data-catalogo-input]").value'), 'bolo');
+    await aba.ate('document.querySelector(".aviso:not([hidden])")');
+    await aba.avaliar('document.querySelector("[data-catalogo-input]").value = "rissol"');
+    await aba.cdp('Network.setBlockedURLs', { urls: [] });
+    await aba.avaliar('document.querySelector(".aviso button").focus()');
+    await aba.tocar('.aviso button');
+    assert.ok(await aba.ate('document.querySelectorAll("[data-add-cart]").length === 1'));
+    assert.equal(await aba.avaliar('document.querySelector("[data-catalogo-input]").value'), 'rissol');
+    assert.equal(await aba.avaliar('document.activeElement === document.body'), false);
+}));
+
 test('dois separadores mostram o mesmo número', { skip }, () => comAba({}, async (um) => {
     await um.ir('produtos');
     await um.ate('document.querySelector("[data-add-cart]")');

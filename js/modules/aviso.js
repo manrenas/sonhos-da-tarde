@@ -23,7 +23,7 @@ export function iniciarAviso(tentar) {
             <a class="btn btn-outline-dark" href="https://wa.me/244926907474" target="_blank" rel="noopener">Falar no WhatsApp</a>
         </div>
     `;
-    caixa.querySelector("button").addEventListener("click", tentar);
+    caixa.querySelector("button").addEventListener("click", () => tentar(true));
     alvo.before(caixa);
 
     return (estado) => {
@@ -32,9 +32,19 @@ export function iniciarAviso(tentar) {
             return;
         }
 
+        const comFoco = caixa.contains(document.activeElement);
+
         caixa.querySelector("p").textContent = TEXTOS[estado] ?? "";
         caixa.hidden = !estado;
-        alvo.hidden = Boolean(estado);
-        document.querySelector("[data-catalogo-contador]")?.toggleAttribute("hidden", Boolean(estado));
+        // Os provisórios à volta (filtros, contador, resumo) não ficam à vista ao lado do aviso.
+        [alvo, ...document.querySelectorAll("[data-catalogo-filtros], [data-catalogo-contador], #lista-resumo.a-carregar")]
+            .forEach((elemento) => { elemento.hidden = Boolean(estado); });
+
+        // O botão desapareceu com o foco: quem usa o teclado continua no mesmo sítio.
+        if (comFoco && !estado) {
+            alvo.tabIndex = -1;
+            alvo.style.outline = "none";
+            alvo.focus({ preventScroll: true });
+        }
     };
 }

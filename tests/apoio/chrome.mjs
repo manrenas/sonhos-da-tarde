@@ -136,7 +136,7 @@ export async function abrirChrome({ argumentos = [] } = {}) {
             await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key, windowsVirtualKeyCode });
         };
         aba.tocar = async (seletor) => {
-            const { x, y } = await aba.avaliar(`(() => { const r = document.querySelector(${JSON.stringify(seletor)}).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+            const { x, y } = await aba.avaliar(`(() => { const e = document.querySelector(${JSON.stringify(seletor)}); let r = e.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) { e.scrollIntoView({ block: 'center', behavior: 'instant' }); r = e.getBoundingClientRect(); } return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
             for (const type of ['mousePressed', 'mouseReleased']) await cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
         };
         aba.fechar = () => enviar('Target.closeTarget', { targetId });

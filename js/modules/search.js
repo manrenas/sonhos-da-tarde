@@ -198,7 +198,7 @@ function sugestaoHtml(produto, indice) {
     `;
 }
 
-// Funciona antes de os produtos chegarem: "carregar" pede-os e "usar" entrega o motor de pesquisa.
+// Funciona antes de os produtos chegarem: "carregar" pede-os (ou insiste, com true) e "usar" entrega o motor de pesquisa.
 export function iniciarPesquisa(carregar) {
     const wrapper = document.querySelector('[data-search]');
     const form = document.querySelector('[data-search-form]');
@@ -223,7 +223,7 @@ export function iniciarPesquisa(carregar) {
 
     let ativa = -1;
     let pesquisar = null;
-    let falha = false;
+    let falha = ''; // '', 'demora' ou 'erro'
 
     lista.id = 'search-suggestions';
     lista.setAttribute('role', 'listbox');
@@ -270,7 +270,7 @@ export function iniciarPesquisa(carregar) {
         tentar.hidden = !falha;
 
         if (falha) {
-            estado.textContent = 'Não foi possível carregar os produtos.';
+            estado.textContent = falha === 'demora' ? 'Os produtos estão a demorar a chegar.' : 'Não foi possível carregar os produtos.';
         } else if (!consulta) {
             estado.textContent = '';
         } else if (!pesquisar) {
@@ -303,7 +303,7 @@ export function iniciarPesquisa(carregar) {
     input.addEventListener('input', mostrar);
     tentar.addEventListener('click', () => {
         input.focus();
-        carregar();
+        carregar(true);
     });
 
     // Ao voltar atrás, a página aparece com a pesquisa fechada.
@@ -367,8 +367,8 @@ export function iniciarPesquisa(carregar) {
     };
 
     return {
-        aCarregar: () => mudar(false),
-        falhou: () => mudar(true),
-        usar: (motor) => mudar(false, motor)
+        aCarregar: () => mudar(''),
+        falhou: (motivo) => mudar(motivo),
+        usar: (motor) => mudar('', motor)
     };
 }

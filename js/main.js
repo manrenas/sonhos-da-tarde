@@ -30,19 +30,22 @@ iniciarFlutuantes();
 const aviso = iniciarAviso(carregar);
 const lupa = iniciarPesquisa(carregar);
 let tentativa = 0;
+let aCaminho = false;
 let pronto = false;
 
-async function carregar() {
-    if (pronto) {
+// Só "Tentar de novo" insiste com um pedido ainda a caminho: pode ter ficado encravado.
+async function carregar(insistir = false) {
+    if (pronto || (aCaminho && !insistir)) {
         return;
     }
 
+    aCaminho = true;
     tentativa += 1;
     const esta = tentativa;
     const falhou = (estado) => {
         if (esta === tentativa && !pronto) {
             aviso?.(estado);
-            lupa?.falhou();
+            lupa?.falhou(estado);
         }
     };
     const relogio = setTimeout(falhou, DEMORA, "demora");
@@ -56,6 +59,7 @@ async function carregar() {
         dados = await carregarDados();
     } catch (erro) {
         console.warn(erro);
+        aCaminho = esta !== tentativa;
         falhou("erro");
         return;
     } finally {
