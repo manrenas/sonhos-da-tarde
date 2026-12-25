@@ -1175,45 +1175,54 @@ textarea:focus-visible{
     margin:0 auto 80px;
 }
 
+/* A fotografia da Iracema dissolve-se no cartão, com o nome por baixo. */
 .trajetoria-imagem{
     position:relative;
+    justify-self:center;
+    width:100%;
+    max-width:520px; /* numa só coluna, o retrato ficava mais alto do que o ecrã */
+    isolation:isolate;
+    border-radius:30px;
+    box-shadow:0 0 0 1px var(--linha), var(--profundidade-alta);
 }
 
+/* Moldura dourada, atrás do fundo do cartão (::after). */
 .trajetoria-imagem::before{
     content:"";
     position:absolute;
     inset:22px -18px -18px 22px;
+    z-index:-1;
     border:1px solid rgba(212,164,55,0.42);
-    border-radius:30px;
+    border-radius:inherit;
+}
+
+.trajetoria-imagem::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    border-radius:inherit;
+    background:var(--superficie);
 }
 
 .trajetoria-imagem img{
-    position:relative;
     width:100%;
-    aspect-ratio:4 / 5;
-    object-fit:cover;
-    object-position:center top;
-    border-radius:30px;
-    box-shadow:var(--profundidade-alta);
+    height:auto;
+    aspect-ratio:3 / 4; /* a proporção da fotografia: não corta nada */
+    border-radius:30px 30px 0 0;
+    -webkit-mask-image:linear-gradient(to bottom, #000 80%, rgba(0,0,0,.55) 90%, transparent 100%);
+    mask-image:linear-gradient(to bottom, #000 80%, rgba(0,0,0,.55) 90%, transparent 100%);
 }
 
 .assinatura-card{
-    position:absolute;
-    left:24px;
-    right:24px;
-    bottom:24px;
-    padding:18px 20px;
-    border:1px solid var(--vidro-borda);
-    border-radius:18px;
-    background:var(--vidro-forte);
-    box-shadow:var(--vidro-brilho), var(--profundidade);
-    -webkit-backdrop-filter:var(--vidro-desfoque);
-    backdrop-filter:var(--vidro-desfoque);
+    position:relative;
+    margin-top:-6px; /* mais acima, a foto ainda tirava contraste à legenda */
+    padding:0 26px 26px;
 }
 
 .assinatura-card span{
     display:block;
-    color:var(--dourado-vidro);
+    color:var(--dourado-texto);
     font-size:12px;
     font-weight:700;
     letter-spacing:1.2px;
@@ -1620,12 +1629,6 @@ textarea:focus-visible{
 
     .trajetoria-imagem::before{
         inset:16px -10px -10px 16px;
-    }
-
-    .assinatura-card{
-        left:16px;
-        right:16px;
-        bottom:16px;
     }
 
     .footer-container{
