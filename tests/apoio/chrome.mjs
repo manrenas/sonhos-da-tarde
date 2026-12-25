@@ -120,7 +120,9 @@ export async function abrirChrome({ argumentos = [] } = {}) {
         aba.ir = async (endereco, limite = 20000) => {
             const carregou = new Promise((resolve) => { espera.load = resolve; });
             await cdp('Page.navigate', { url: base + endereco });
-            await Promise.race([carregou, esperar(limite)]);
+            let relogio;
+            await Promise.race([carregou, new Promise((resolve) => { relogio = setTimeout(resolve, limite); })]);
+            clearTimeout(relogio);
         };
         aba.ate = async (expressao, limite = 8000) => {
             for (const fim = Date.now() + limite; Date.now() < fim;) {
