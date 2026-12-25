@@ -4,7 +4,7 @@ Para mudar os produtos do site no telemóvel. Não é preciso saber programar.
 
 **Entrar:** abra [app.pagescms.org](https://app.pagescms.org), entre com o e-mail que recebeu o convite, abra o projeto **sonhos-da-tarde** e toque em **Produtos**.
 
-Nada muda no site enquanto não tocar em **Salvar**. Depois de salvar, o site demora normalmente alguns minutos a atualizar.
+Nada muda no site enquanto não tocar em **Salvar**. Depois de salvar, [sonhosdatarde.pages.dev](https://sonhosdatarde.pages.dev) demora normalmente alguns minutos a atualizar.
 
 > Os botões podem aparecer em inglês. O nome em inglês está entre parênteses.
 

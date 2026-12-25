@@ -1,7 +1,7 @@
-# Prepara os produtos e publica o site.
-# O push feito aqui com o GITHUB_TOKEN não inicia outra Action (não há ciclo) nem publica o
-# GitHub Pages; por isso é esta Action que publica, já com as fotos reduzidas.
-# Precisa de Settings > Pages > Source: GitHub Actions.
+# Prepara os produtos e publica o site na Cloudflare (https://sonhosdatarde.pages.dev).
+# O push feito aqui com o GITHUB_TOKEN não inicia outra Action, por isso não há ciclo;
+# a publicação é feita a seguir, já com as fotos reduzidas.
+# Precisa dos segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID (ver README).
 name: Publicar site
 
 on:
@@ -16,15 +16,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  preparar:
-    name: Preparar produtos e fotos
+  publicar:
+    name: Preparar e publicar
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: write
-    outputs:
-      problemas: ${{ steps.produtos.outputs.problemas }}
+    environment:
+      name: cloudflare-pages
+      url: https://sonhosdatarde.pages.dev
     steps:
       - uses: actions/checkout@v7
         with:
@@ -41,36 +42,18 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           bash scripts/preparar-e-gravar.sh
-      - name: Juntar os ficheiros do site
-        run: |
-          mkdir _site
-          cp -r *.html robots.txt sitemap.xml assets css data js _site/
-      - uses: actions/upload-pages-artifact@v5
+      - name: Juntar os ficheiros públicos
+        run: node scripts/juntar-site.mjs
+      - name: Publicar na Cloudflare
+        uses: cloudflare/wrangler-action@v4
         with:
-          path: _site
-
-  publicar:
-    name: Publicar
-    needs: preparar
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
-    steps:
-      - id: pages
-        uses: actions/deploy-pages@v5
-
-  avisar:
-    name: Produtos por corrigir
-    needs: [preparar, publicar]
-    if: needs.preparar.outputs.problemas != '0'
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - run: |
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          # --branch=main: publica no endereço principal e não numa pré-visualização
+          command: pages deploy _site --project-name=sonhosdatarde --branch=main
+      - name: Avisar se há produtos por corrigir
+        if: steps.produtos.outputs.problemas != '0'
+        run: |
           echo "::error::O site foi publicado, mas há produtos mal preenchidos. Veja o resumo desta página."
           exit 1
