@@ -1,5 +1,6 @@
 import { formatarPrecoProduto } from '../data/produtos.js';
 import { escapeHtml } from './html.js';
+import { deslize } from './scroll.js';
 
 /* ---------- Motor de pesquisa (sem DOM, testado em tests/) ---------- */
 
@@ -216,7 +217,7 @@ export function iniciarPesquisa(carregar) {
         toggle.removeAttribute('aria-expanded');
         toggle.addEventListener('click', () => {
             campoDaPagina.focus({ preventScroll: true });
-            campoDaPagina.scrollIntoView({ block: 'center' });
+            campoDaPagina.scrollIntoView({ behavior: deslize(), block: 'center' });
         });
         return null;
     }

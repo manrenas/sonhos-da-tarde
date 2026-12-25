@@ -1,3 +1,8 @@
+// Só nos toques: no CSS, também fazia deslizar a página ao recarregar ou ao voltar atrás.
+export function deslize() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+}
+
 export function iniciarScrollSuave() {
     document.querySelectorAll('a[href^="#"]').forEach((link) => {
         link.addEventListener("click", (event) => {
@@ -6,7 +11,7 @@ export function iniciarScrollSuave() {
 
             if (target) {
                 event.preventDefault();
-                target.scrollIntoView({ block: "start" }); // suave ou não conforme o CSS
+                target.scrollIntoView({ behavior: deslize(), block: "start" });
             }
         });
     });

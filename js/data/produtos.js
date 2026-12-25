@@ -10,15 +10,17 @@ async function lerJson(ficheiro) {
   return resposta.json();
 }
 
-// Os sinónimos são um extra: se falharem, a pesquisa funciona sem eles.
+// Os sinónimos são um extra: se falharem ou demorarem, a pesquisa funciona sem eles.
 export async function carregarDados() {
-  const [lista, sinonimos] = await Promise.all([
-    lerJson('produtos.json'),
-    lerJson('sinonimos.json').catch(() => ({}))
-  ]);
+  const sinonimos = lerJson('sinonimos.json').then((dados) => dados ?? {}, () => ({}));
+  const lista = await lerJson('produtos.json');
+
+  if (!Array.isArray(lista) || !lista.length) {
+    throw new Error('produtos.json: sem produtos');
+  }
 
   definirProdutos(lista);
-  return { produtos, sinonimos };
+  return { produtos, sinonimos: await Promise.race([sinonimos, new Promise((resolve) => { setTimeout(resolve, 1000, {}); })]) };
 }
 
 export function definirProdutos(lista) {

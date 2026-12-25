@@ -124,7 +124,7 @@ export function iniciarCatalogo(produtos, pesquisar) {
     };
 
     // Endereços como produtos#produto-bolo-coco vão direitos ao produto.
-    const irParaProduto = () => {
+    const irParaProduto = ({ rolar = true } = {}) => {
         let id = '';
         try {
             id = decodeURIComponent(window.location.hash.slice(PREFIXO.length));
@@ -144,7 +144,9 @@ export function iniciarCatalogo(produtos, pesquisar) {
         const card = document.getElementById(`produto-${id}`);
         card.classList.add('is-highlighted');
         card.focus({ preventScroll: true });
-        card.scrollIntoView({ behavior: 'instant', block: 'center' });
+        if (rolar) {
+            card.scrollIntoView({ behavior: 'instant', block: 'center' });
+        }
         return true;
     };
 
@@ -176,7 +178,7 @@ export function iniciarCatalogo(produtos, pesquisar) {
         }
     });
 
-    window.addEventListener('hashchange', irParaProduto);
+    window.addEventListener('hashchange', () => irParaProduto());
     window.addEventListener('popstate', () => {
         if (!window.location.hash) {
             lerUrl();
@@ -190,10 +192,8 @@ export function iniciarCatalogo(produtos, pesquisar) {
     estado.q = escrito;
     input.value = escrito;
 
-    if (!irParaProduto()) {
+    // A primeira deslocação para os resultados é feita por js/inicio.js, antes de a página ser desenhada.
+    if (!irParaProduto({ rolar: window.sonhos.chegouAgora() })) {
         mostrar();
-        if ((estado.q || estado.categoria) && window.scrollY < 1) {
-            barra.scrollIntoView({ behavior: 'instant', block: 'start' });
-        }
     }
 }

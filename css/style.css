@@ -155,7 +155,6 @@
 }
 
 html{
-    scroll-behavior:smooth;
     -webkit-tap-highlight-color:transparent; /* em vez disso, há o estado "pressionado" */
 }
 
@@ -2005,6 +2004,8 @@ textarea:focus-visible{
     -webkit-backdrop-filter:var(--vidro-desfoque);
     backdrop-filter:var(--vidro-desfoque);
     z-index:1200;
+    max-height:calc(100dvh - 90px); /* telemóvel deitado */
+    overflow-y:auto;
 }
 
 .search-wrapper.is-open .search-panel{
@@ -2716,30 +2717,36 @@ textarea:focus-visible{
     background:var(--provisorio);
 }
 
-/* A página de produtos é comprida: assim o rodapé e a posição de scroll não mudam. */
-.categoria-produtos.a-carregar{
-    min-height:calc(28 / 3 * 600px);
-}
-
-@media (max-width:1100px){
-    .categoria-produtos.a-carregar{ min-height:calc(28 / 2 * 600px); }
-}
-
-@media (max-width:760px){
-    .categoria-produtos.a-carregar{ min-height:calc(28 * 530px); }
-}
-
 #lista-resumo.a-carregar{
     visibility:hidden;
 }
 
-html:not(.js) .provisorio,
-html:not(.js) .a-carregar{
+html:not(.js, .falhou) .provisorio{
     display:none;
 }
 
+/* O aviso fica por cima dos provisórios e acompanha o scroll: nada muda de altura. */
+.zona-produtos{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr);
+    outline:none;
+}
+
+.zona-produtos > *{
+    grid-area:1 / 1;
+}
+
+.zona-produtos > .aviso{
+    position:sticky;
+    top:30vh;
+    z-index:1;
+    align-self:start;
+    justify-self:center;
+    width:min(560px, 100% - 32px);
+    box-shadow:0 0 0 1px var(--linha), var(--profundidade-alta);
+}
+
 .aviso{
-    grid-column:1 / -1;
     padding:28px 20px;
     border-radius:var(--radius);
     background:var(--superficie);
@@ -2796,10 +2803,6 @@ html:not(.js) .a-carregar{
 @media (prefers-reduced-motion:reduce){
     @view-transition{
         navigation:none;
-    }
-
-    html{
-        scroll-behavior:auto;
     }
 
     *,

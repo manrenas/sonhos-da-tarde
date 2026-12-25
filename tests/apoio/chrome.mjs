@@ -102,10 +102,29 @@ export async function abrirChrome({ argumentos = [] } = {}) {
         const aba = { erros: [], pedidos: [], quadros: [], contexto: browserContextId, cdp };
         const espera = {};
 
+        // Pedidos lentos, falhados ou trocados: { espera, estado, corpo, falhar, pendurar }.
+        let regra;
+        const responder = async ({ requestId }) => {
+            const { espera: ms = 0, estado = 200, corpo, falhar, pendurar } = regra;
+            if (pendurar) return;
+            await esperar(ms);
+            const [metodo, params] = falhar
+                ? ['Fetch.failRequest', { errorReason: 'ConnectionFailed' }]
+                : corpo === undefined && estado === 200
+                    ? ['Fetch.continueRequest', {}]
+                    : ['Fetch.fulfillRequest', { responseCode: estado, body: Buffer.from(corpo ?? '').toString('base64') }];
+            await cdp(metodo, { requestId, ...params }).catch(() => {});
+        };
+        aba.trocar = async (padrao, novaRegra) => {
+            regra = novaRegra;
+            await (regra ? cdp('Fetch.enable', { patterns: [{ urlPattern: padrao }] }) : cdp('Fetch.disable'));
+        };
+
         ouvintes.set(sessionId, ({ method, params }) => {
             if (method === 'Runtime.exceptionThrown') aba.erros.push(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text);
             if (method === 'Runtime.consoleAPICalled' && params.type === 'error') aba.erros.push(params.args.map((a) => a.value ?? a.description).join(' '));
             if (method === 'Network.requestWillBeSent' && params.request.url.startsWith(base)) aba.pedidos.push(params.request.url.slice(base.length));
+            if (method === 'Fetch.requestPaused') responder(params);
             if (method === 'Page.loadEventFired') espera.load?.();
             if (method === 'Page.screencastFrame') {
                 aba.quadros.push({ t: params.metadata.timestamp, data: params.data });

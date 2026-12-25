@@ -1,3 +1,5 @@
+import { deslize } from './scroll.js';
+
 export function iniciarScrollTop() {
     const button = document.querySelector('[data-scroll-top]');
 
@@ -10,7 +12,7 @@ export function iniciarScrollTop() {
     };
 
     button.addEventListener('click', () => {
-        window.scrollTo({ top: 0 }); // suave ou não conforme o CSS
+        window.scrollTo({ behavior: deslize(), top: 0 });
     });
 
     window.addEventListener('scroll', toggleVisibility, { passive: true });

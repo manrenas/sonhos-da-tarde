@@ -159,3 +159,118 @@ test('sem produtos: mensagem clara, "Tentar de novo" e lupa a responder', { skip
     await aba.avaliar('(() => { const i = document.querySelector("[data-search-input]"); i.value = "rissol"; i.dispatchEvent(new Event("input")); })()');
     assert.equal(await aba.avaliar('document.querySelectorAll("[role=option]").length'), 1);
 }));
+
+const quantos = 'document.querySelectorAll("[data-add-cart]").length';
+const avisoVisivel = 'Boolean(document.querySelector("[data-aviso]:not([hidden])"))';
+
+describe('rede má', { concurrency: 3 }, () => {
+    for (const largura of [375, 768, 1366]) {
+        test(`${largura} px: o rodapé e a altura não mudam quando os produtos chegam`, { skip }, () => comAba({ largura }, async (aba) => {
+            for (const pagina of ['produtos', '']) {
+                await aba.trocar('*produtos.json*', { espera: 1500 });
+                await aba.ir(pagina);
+                await aba.avaliar('document.fonts.ready.then(() => 1)');
+                const antes = await aba.avaliar('scrollTo(0, 1e6); document.documentElement.scrollHeight');
+                assert.equal(await aba.avaliar(quantos), 0, 'mediu antes de os produtos chegarem');
+                assert.ok(await aba.ate(`${quantos} > 0`));
+                await esperar(300);
+                assert.equal(await aba.avaliar('document.documentElement.scrollHeight'), antes, `/${pagina}`);
+                assert.ok(await aba.avaliar('vigia.salto') < SALTO_MAXIMO, `/${pagina}`);
+            }
+        }));
+    }
+
+    test('o aviso aparece à vista, a meio da página, sem mudar nada de sítio', { skip }, () => comAba({}, async (aba) => {
+        await aba.trocar('*produtos.json*', { espera: 1200, estado: 500 });
+        await aba.ir('produtos');
+        await aba.avaliar('scrollTo(0, 3000)');
+        assert.ok(await aba.ate(avisoVisivel));
+        await esperar(200);
+        const { y, topo, salto } = await aba.avaliar('({ y: scrollY, topo: document.querySelector("[data-aviso]").getBoundingClientRect().top, salto: vigia.salto })');
+        assert.equal(y, 3000);
+        assert.ok(topo > 60 && topo < 600, `aviso a ${topo}`);
+        assert.ok(salto < SALTO_MAXIMO);
+    }));
+
+    for (const [nome, regra] of [['null', { corpo: 'null' }], ['{}', { corpo: '{}' }], ['cortado', { corpo: '[{"id":' }]]) {
+        test(`produtos.json com conteúdo ${nome}: aviso, e "Tentar de novo" recupera`, { skip }, () => comAba({}, async (aba) => {
+            await aba.trocar('*produtos.json*', regra);
+            await aba.ir('produtos');
+            assert.ok(await aba.ate(avisoVisivel));
+            await aba.trocar('*produtos.json*', null);
+            await aba.tocar('[data-aviso] button');
+            assert.ok(await aba.ate(`${quantos} === 28 && !${avisoVisivel}`));
+        }));
+    }
+
+    test('sinonimos.json encravado não impede os produtos', { skip }, () => comAba({}, async (aba) => {
+        await aba.trocar('*sinonimos.json*', { pendurar: true });
+        await aba.ir('produtos', 1500);
+        assert.ok(await aba.ate(`${quantos} === 28`, 3000));
+    }));
+
+    test('main.js não chega: aviso e links do menu à vista', { skip }, () => comAba({ lista: LISTA }, async (aba) => {
+        await aba.trocar('*main.js*', { estado: 404 });
+        for (const pagina of ['', 'produtos', 'checkout']) {
+            await aba.ir(pagina);
+            assert.ok(await aba.ate(avisoVisivel), `/${pagina}`);
+            assert.ok(await aba.avaliar('document.querySelector(".nav a").offsetHeight > 0 && getComputedStyle(document.querySelector(".nav")).visibility === "visible"'));
+            assert.equal(await aba.avaliar(lerContador), '3');
+        }
+    }));
+
+    test('toques antes do JavaScript: o menu abre quando ele chega', { skip }, () => comAba({}, async (aba) => {
+        await aba.trocar('*main.js*', { espera: 1500 });
+        const carregou = aba.ir('sobre');
+        assert.ok(await aba.ate('location.pathname === "/sobre" && document.querySelector("footer")'));
+        await aba.tocar('.menu-toggle');
+        assert.equal(await aba.avaliar('document.querySelector(".nav").classList.contains("is-open")'), false);
+        await carregou;
+        assert.ok(await aba.ate('document.querySelector(".nav").classList.contains("is-open")'));
+    }));
+});
+
+test('recarregar não desliza a página; ?q= e #produto- chegam logo ao sítio', { skip }, () => comAba({}, async (aba) => {
+    await aba.trocar('*produtos.json*', { espera: 800 });
+    for (const [pagina, seletor] of [['produtos?q=bolo', '[data-catalogo]'], ['produtos#produto-rissois', '[data-provisorio="rissois"]']]) {
+        await aba.ir('sobre');
+        await aba.ir(pagina);
+        const antes = await aba.avaliar(`document.querySelector('${seletor}').getBoundingClientRect().top`);
+        assert.ok(antes > 60 && antes < 700, `${pagina}: ${antes}`);
+        const y = await aba.avaliar('scrollY');
+        await aba.ate(`${quantos} > 0`);
+        assert.ok(Math.abs(await aba.avaliar('scrollY') - y) < 3, pagina);
+    }
+    await aba.trocar('*', null);
+    await aba.ir('produtos');
+    await aba.ate(`${quantos} > 0`);
+    await aba.avaliar('scrollTo(0, 1800)');
+    await esperar(300);
+    await aba.cdp('Page.addScriptToEvaluateOnNewDocument', { source: 'window.ys = new Set(); (function f() { if (document.body) ys.add(Math.round(scrollY)); requestAnimationFrame(f); })();' });
+    await aba.cdp('Page.reload');
+    await esperar(1500);
+    const ys = await aba.avaliar('[...ys]');
+    assert.ok(ys.length <= 2 && ys.at(-1) === 1800, `posições: ${ys}`);
+}));
+
+test('lista: o toque logo a seguir a escrever uma quantidade conta', { skip }, () => comAba({ lista: LISTA }, async (aba) => {
+    await aba.ir('checkout');
+    assert.ok(await aba.ate('document.querySelector("#lista-enviar").getAttribute("href")'));
+    const escrever = async (id, valor) => {
+        await aba.tocar(`input[data-id="${id}"]`);
+        await aba.avaliar('document.activeElement.select()');
+        await aba.cdp('Input.insertText', { text: String(valor) });
+    };
+    await escrever('bolo-coco', 5);
+    await aba.tocar('[data-acao="mais"][data-id="bolo-coco"]');
+    assert.equal(await aba.avaliar(lerContador), '7');
+    await escrever('bolo-coco', 4);
+    await aba.tocar('[data-acao="remover"][data-id="rissois"]');
+    assert.equal(await aba.avaliar(lerContador), '4');
+    assert.match(await aba.avaliar('decodeURIComponent(document.querySelector("#lista-enviar").href)'), /4 x Bolo de Coco: 100\.000 Kz\n\n\*Total: 100\.000 Kz/);
+}));
+
+test('produtos que já não existem não contam', { skip }, () => comAba({ antes: 'localStorage.setItem("sonhos-cart", JSON.stringify([{ id: "apagado", quantity: 4 }, { id: "rissois", quantity: 1 }]));' }, async (aba) => {
+    await aba.ir('sobre');
+    assert.equal(await aba.avaliar(lerContador), '1');
+}));

@@ -31,7 +31,12 @@ export function iniciarCarousel() {
             return;
         }
 
-        intervalo = window.setInterval(() => mostrarSlide(index + 1), INTERVALO);
+        intervalo = window.setInterval(() => {
+            // Sozinho, só passa para uma fotografia que já chegou.
+            if (slides[(index + 1) % slides.length].querySelector("img")?.complete !== false) {
+                mostrarSlide(index + 1);
+            }
+        }, INTERVALO);
     }
 
     function mudar(passo) {

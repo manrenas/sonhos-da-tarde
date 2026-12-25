@@ -1,5 +1,6 @@
 // Junta em _site só o que é público, já preparado para abrir depressa:
 // - os módulos de js/ ficam num só ficheiro, e js/inicio.js vai dentro das páginas;
+// - os cartões provisórios são feitos com os produtos, para terem a altura certa;
 // - os logótipos do cabeçalho vão dentro do CSS;
 // - imagens e letras levam "?v=" com o resumo do conteúdo. Ficam guardadas um ano no navegador
 //   (ver _headers) e uma foto trocada com o mesmo nome tem outro "?v=", por isso aparece logo.
@@ -8,6 +9,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, transform } from 'esbuild';
+import { definirProdutos, formatarPrecoProduto, produtoPorId } from '../js/data/produtos.js';
+import { categoriasDe } from '../js/modules/catalogo.js';
+import { escapeHtml } from '../js/modules/html.js';
 
 const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const destino = path.resolve(process.argv[2] ?? path.join(raiz, '_site'));
@@ -68,12 +72,39 @@ for (const produto of produtos) {
 await gravar('data/produtos.json', JSON.stringify(produtos));
 await gravar('data/sinonimos.json', JSON.stringify(JSON.parse(await ler('data/sinonimos.json'))));
 
+// Cartões provisórios: a mesma estrutura dos verdadeiros (js/modules/products.js e catalogo.js), com o texto transparente.
+definirProdutos(produtos);
+
+const provisorio = (produto, catalogo) => `<div class="produto-card${catalogo ? ' catalogo-card' : ''} provisorio" aria-hidden="true" data-provisorio="${escapeHtml(produto.id)}">`
+    + '<i class="provisorio-foto"></i><div class="produto-info">'
+    + (produto.etiqueta ? `<span class="produto-etiqueta">${escapeHtml(produto.etiqueta)}</span>` : '')
+    + `<h3>${escapeHtml(produto.nome)}</h3><p>${escapeHtml(produto.descricao)}</p>`
+    + `<span class="produto-preco">${escapeHtml(formatarPrecoProduto(produto))}</span>`
+    + '<div class="produto-acoes"><i class="btn">Adicionar à lista</i><i class="btn btn-outline-dark">Pedir no WhatsApp</i></div></div></div>';
+
+const catalogoProvisorio = categoriasDe(produtos).map(({ nome }, i) => '<div class="categoria-produtos">'
+    + `<div class="categoria-cabecalho provisorio" aria-hidden="true"><span>${String(i + 1).padStart(2, '0')}</span><h2>${escapeHtml(nome)}</h2></div>`
+    + `<div class="produtos-grid produtos-grid-catalogo">${produtos.filter(({ categoria }) => categoria === nome).map((produto) => provisorio(produto, true)).join('')}</div></div>`).join('');
+
+const filtrosProvisorios = ['Todos', ...categoriasDe(produtos).map(({ nome }) => nome)]
+    .map((nome) => `<i class="filtro provisorio" aria-hidden="true">${escapeHtml(nome)}</i>`).join('');
+
+function comProvisorios(html) {
+    const zona = /(data-(featured-products="([^"]*)"|catalogo-resultados)>)\s*<!-- Provisórios[\s\S]*?<!-- fim -->/;
+    return html
+        .replace(zona, (_, abertura, tipo, ids) => abertura + (ids === undefined
+            ? catalogoProvisorio
+            : ids.split(',').map((id) => produtoPorId(id.trim())).filter(Boolean).map((produto) => provisorio(produto)).join('')))
+        .replace(/<!-- filtros -->[\s\S]*?<!-- fim filtros -->/, () => filtrosProvisorios);
+}
+
 // Páginas
+const existentes = JSON.stringify(produtos.map(({ id }) => id));
 const whats = `data:image/png;base64,${await fs.readFile(path.join(raiz, 'assets/icones/whats.png'), 'base64')}`;
 const paginas = (await fs.readdir(raiz)).filter((nome) => nome.endsWith('.html'));
 for (const nome of paginas) {
-    const html = await substituir(await ler(nome), /<script src="(js\/[\w-]+\.js)"><\/script>/g, async (_, caminho) => (
-        `<script>${(await transform(await ler(caminho), { minify: true, charset: 'utf8' })).code.trim()}</script>`
+    const html = await substituir(comProvisorios(await ler(nome)), /<script src="(js\/[\w-]+\.js)"><\/script>/g, async (_, caminho) => (
+        `<script>${(await transform((await ler(caminho)).replace('EXISTENTES = null', () => `EXISTENTES = ${existentes}`), { minify: true, charset: 'utf8' })).code.trim()}</script>`
     ));
     // O ícone do botão flutuante, para o círculo verde nunca aparecer vazio.
     const comIcone = html.replace(/(class="whatsapp"[^>]*>\s*<img src=")assets\/icones\/whats\.png/, `$1${whats}`);

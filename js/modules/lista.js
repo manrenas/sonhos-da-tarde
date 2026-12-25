@@ -12,13 +12,13 @@ function itemHtml({ produto, quantidade }) {
     const nome = escapeHtml(produto.nome);
 
     return `
-        <div class="lista-item">
+        <div class="lista-item" data-id="${id}">
             <div>
                 <strong>${nome}</strong>
                 <p>${precoHtml(formatarPrecoProduto(produto))}</p>
             </div>
             <div class="lista-item-acoes">
-                <span>${precoHtml(textoSubtotal({ produto, quantidade }))}</span>
+                <span data-subtotal>${precoHtml(textoSubtotal({ produto, quantidade }))}</span>
                 <div class="quantity-control" role="group" aria-label="Quantidade de ${nome}">
                     <button type="button" data-acao="menos" data-id="${id}" aria-label="Diminuir quantidade">-</button>
                     <input type="number" min="1" max="999" inputmode="numeric" value="${quantidade}" data-acao="quantidade" data-id="${id}" aria-label="Quantidade">
@@ -42,23 +42,46 @@ export function iniciarLista() {
     const total = document.querySelector('#lista-total');
     const enviar = document.querySelector('#lista-enviar');
 
+    const bloqueada = document.querySelector('#lista-bloqueada');
+
     const mostrar = () => {
         const pedido = readCart()
             .map(({ id, quantity }) => ({ produto: produtoPorId(id), quantidade: quantity }))
             .filter(({ produto }) => produto);
-        const { acao, id } = itens.contains(document.activeElement) ? document.activeElement.dataset : {};
+        const linhas = [...itens.querySelectorAll('.lista-item[data-id]')];
+        const mesmos = linhas.length === pedido.length && linhas.every((linha, i) => linha.dataset.id === pedido[i].produto.id);
+        const comFoco = itens.contains(document.activeElement);
 
         resumo.hidden = !pedido.length;
         resumo.classList.remove('a-carregar');
         vazia.hidden = pedido.length > 0;
 
-        itens.innerHTML = pedido.map(itemHtml).join('');
-        total.textContent = textoTotal(pedido);
-        enviar.href = linkWhatsApp(mensagemPedido(pedido));
+        if (mesmos) {
+            // Só mudaram quantidades: trocar a linha inteira perdia o toque seguinte e o foco.
+            linhas.forEach((linha, i) => {
+                linha.querySelector('[data-subtotal]').innerHTML = precoHtml(textoSubtotal(pedido[i]));
+                linha.querySelector('input').value = pedido[i].quantidade;
+            });
+        } else {
+            itens.innerHTML = pedido.map(itemHtml).join('');
+        }
 
-        // A lista foi redesenhada: devolve o foco a quem usa o teclado.
-        if (acao) {
-            itens.querySelector(`[data-acao="${acao}"][data-id="${CSS.escape(id)}"]`)?.focus();
+        if (pedido.length) {
+            total.textContent = textoTotal(pedido);
+            enviar.href = linkWhatsApp(mensagemPedido(pedido));
+        }
+
+        // O produto removido tinha o foco: passa para o seguinte.
+        if (comFoco && !itens.contains(document.activeElement)) {
+            (itens.querySelector('.remove-cart-item') ?? vazia.querySelector('a')).focus({ preventScroll: true });
+        }
+    };
+
+    // Se o navegador não deixar guardar, volta a mostrar o que está guardado e avisa.
+    const guardar = (guardado) => {
+        bloqueada.hidden = guardado;
+        if (!guardado) {
+            mostrar();
         }
     };
 
@@ -67,9 +90,9 @@ export function iniciarLista() {
         const atual = readCart().find((item) => item.id === id)?.quantity ?? 0;
 
         if (acao === 'remover') {
-            removeCartItem(id);
+            guardar(removeCartItem(id));
         } else if (acao === 'mais' || acao === 'menos') {
-            setCartItemQuantity(id, atual + (acao === 'mais' ? 1 : -1));
+            guardar(setCartItemQuantity(id, atual + (acao === 'mais' ? 1 : -1)));
         }
     });
 
@@ -82,13 +105,13 @@ export function iniciarLista() {
 
         // Campo vazio ou inválido: fica a quantidade que estava.
         if (Number(event.target.value) >= 1) {
-            setCartItemQuantity(id, event.target.value);
+            guardar(setCartItemQuantity(id, event.target.value));
         } else {
             mostrar();
         }
     });
 
-    document.querySelector('#lista-limpar').addEventListener('click', clearCart);
+    document.querySelector('#lista-limpar').addEventListener('click', () => guardar(clearCart()));
 
     // Produtos que já não existem saem da lista.
     const guardados = readCart();
