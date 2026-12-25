@@ -35,7 +35,8 @@ async function substituir(texto, padrao, trocar) {
     return texto.replace(padrao, () => trocas.shift());
 }
 
-const versionar = (texto) => substituir(texto, /assets\/[^"'()?#<>]+\.\w+/g, comVersao);
+// A imagem de partilha tem endereço completo e fica sem versão.
+const versionar = (texto) => substituir(texto, /(?<!\.dev\/)assets\/[^"'()?#<>]+\.\w+/g, comVersao);
 
 await fs.rm(destino, { recursive: true, force: true });
 await fs.mkdir(destino, { recursive: true });
