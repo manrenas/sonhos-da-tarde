@@ -1,0 +1,122 @@
+# Painel de produtos (Pages CMS). Documentação: https://pagescms.org/docs/configuration/
+media:
+  - name: fotos
+    label: Fotos
+    input: assets/imagens
+    output: assets/imagens
+    # Sem HEIC: nem a Action nem os navegadores o abrem bem.
+    extensions: [jpg, jpeg, png, webp]
+    rename: random
+    maxsize: 15MB
+
+content:
+  - name: produtos
+    label: Produtos
+    type: file
+    path: data/produtos.json
+    list:
+      min: 1
+      collapsible:
+        collapsed: true
+        summary: "{nome}"
+    operations:
+      create: false
+      delete: false
+    # Um campo que não esteja aqui é apagado do JSON ao gravar.
+    fields:
+      - name: id
+        label: Código interno
+        type: string
+        hidden: true
+
+      - name: nome
+        label: Nome
+        description: "Como aparece no site. Exemplo: Bolo de Coco."
+        type: string
+        required: true
+        pattern:
+          regex: "\\S"
+          message: Escreva o nome do produto.
+        options:
+          maxlength: 60
+
+      - name: categoria
+        label: Categoria
+        description: A secção onde o produto aparece.
+        type: select
+        required: true
+        options:
+          placeholder: Escolha uma categoria
+          values:
+            - Bolos e Doces
+            - Tortas e Tarteletes
+            - Salgados
+            - Charutos
+            - Pão
+
+      - name: descricao
+        label: Descrição
+        description: Uma ou duas frases curtas.
+        type: text
+        options:
+          maxlength: 200
+
+      - name: preco
+        label: Preço (Kz)
+        description: "Só o número, sem pontos nem Kz. Exemplo: 25000."
+        type: number
+        required: true
+        options:
+          min: 1
+
+      - name: aPartirDe
+        label: "Preço “a partir de”"
+        description: Ligue se este for o preço mínimo.
+        type: boolean
+        default: false
+
+      - name: unidade
+        label: Unidade
+        description: "O que se recebe por esse preço. Exemplos: 12 Unidades, 1 Kg. Vazio se for um só."
+        type: string
+        options:
+          maxlength: 30
+
+      - name: imagem
+        label: Foto
+        description: Tire ou escolha uma foto. O tamanho é reduzido sozinho.
+        type: image
+        required: true
+        options:
+          media: fotos
+          path: assets/imagens/produtos
+
+      - name: alt
+        label: Texto da foto
+        type: string
+        hidden: true
+
+      - name: etiqueta
+        label: Etiqueta
+        description: "Palavra pequena por cima do nome. Exemplos: Popular, Encomenda. Pode ficar vazia."
+        type: string
+        options:
+          maxlength: 25
+
+      - name: destaque
+        label: Destaque
+        description: Ligue para aparecer na página Início. Ficam melhor 3 ou 6 produtos.
+        type: boolean
+        default: false
+
+      - name: disponivel
+        label: Disponível
+        description: Desligue para esconder o produto do site sem o apagar.
+        type: boolean
+        default: true
+
+      - name: palavras
+        label: Palavras-chave
+        description: "Outras palavras que os clientes usam para o procurar. Uma por linha."
+        type: string
+        list: true

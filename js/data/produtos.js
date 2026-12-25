@@ -1,7 +1,9 @@
+import { produtosVisiveis } from './validar.js';
+
 let produtos = [];
 
 async function lerJson(ficheiro) {
-  const resposta = await fetch(new URL(`../../data/${ficheiro}`, import.meta.url));
+  const resposta = await fetch(new URL(`../../data/${ficheiro}`, import.meta.url), { cache: 'no-cache' });
 
   if (!resposta.ok) {
     throw new Error(`${ficheiro}: ${resposta.status}`);
@@ -22,7 +24,7 @@ export async function carregarDados() {
 }
 
 export function definirProdutos(lista) {
-  produtos = lista;
+  produtos = produtosVisiveis(lista);
 }
 
 export function temNomeRepetido({ nome }) {
@@ -34,7 +36,8 @@ export function produtoPorId(id) {
 }
 
 export function produtosEmDestaque() {
-  return produtos.filter((produto) => produto.destaque);
+  const destaques = produtos.filter((produto) => produto.destaque);
+  return destaques.length ? destaques : produtos.slice(0, 3);
 }
 
 export function formatarKwanza(valor) {

@@ -3,6 +3,10 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test"
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test",
+    "preparar": "node scripts/preparar-produtos.mjs"
+  },
+  "devDependencies": {
+    "sharp": "0.35.6"
   }
 }

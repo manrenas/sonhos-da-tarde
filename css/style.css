@@ -449,6 +449,12 @@ textarea:focus-visible{
     object-fit:cover;
 }
 
+.produto-card img.sem-foto{
+    padding:60px;
+    object-fit:contain;
+    background:var(--realce);
+}
+
 .produto-info{
     display:flex;
     flex-direction:column;

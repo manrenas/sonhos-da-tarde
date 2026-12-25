@@ -1,0 +1,76 @@
+# Prepara os produtos e publica o site.
+# O push feito aqui com o GITHUB_TOKEN não inicia outra Action (não há ciclo) nem publica o
+# GitHub Pages; por isso é esta Action que publica, já com as fotos reduzidas.
+# Precisa de Settings > Pages > Source: GitHub Actions.
+name: Publicar site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publicar-site
+  cancel-in-progress: false
+
+jobs:
+  preparar:
+    name: Preparar produtos e fotos
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      problemas: ${{ steps.produtos.outputs.problemas }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0 # o histórico serve para nunca perder um id
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - id: produtos
+        name: Validar produtos e reduzir fotos novas
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash scripts/preparar-e-gravar.sh
+      - name: Juntar os ficheiros do site
+        run: |
+          mkdir _site
+          cp -r *.html robots.txt sitemap.xml assets css data js _site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  publicar:
+    name: Publicar
+    needs: preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5
+
+  avisar:
+    name: Produtos por corrigir
+    needs: [preparar, publicar]
+    if: needs.preparar.outputs.problemas != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo "::error::O site foi publicado, mas há produtos mal preenchidos. Veja o resumo desta página."
+          exit 1
