@@ -1069,11 +1069,6 @@ textarea:focus-visible{
         line-height: 1.6;
     }
 
-    .contacto-info iframe {
-        height: 240px;
-        border-radius: 14px;
-    }
-
 }
 
 .contacto-page{
@@ -1103,6 +1098,13 @@ textarea:focus-visible{
     border-radius:18px;
 }
 
+@media (max-width:760px){
+    .contacto-info iframe{
+        height:240px;
+        border-radius:14px;
+    }
+}
+
 .contacto-info a:not(.btn){
     color:var(--dourado-texto);
     text-decoration:none;
@@ -1110,7 +1112,7 @@ textarea:focus-visible{
 }
 
 .contacto-info .btn{
-    margin-top:16px;
+    margin-bottom:22px;
 }
 
 .contacto-whatsapp h2{
