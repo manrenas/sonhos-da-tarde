@@ -8,14 +8,21 @@ import {
     updateCartCount,
     writeCart
 } from './cart.js';
+import { escapeHtml } from './html.js';
+import { linkWhatsApp } from './whatsapp.js';
 
-function escapeHtml(value) {
-    return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+// Até os produtos chegarem, o pedido não pode ser enviado.
+export function bloquearCheckout(bloqueado, aviso = '') {
+    const botao = document.querySelector('#checkout-form [type="submit"]');
+    const itens = document.querySelector('#checkout-items');
+
+    if (botao) {
+        botao.disabled = bloqueado;
+    }
+
+    if (itens && aviso) {
+        itens.textContent = aviso;
+    }
 }
 
 export function iniciarCheckout() {
@@ -172,10 +179,7 @@ export function iniciarCheckout() {
     }
 
 
-    const numeroEmpresa = '244926907474';
-
-    const urlWhatsApp =
-        `https://wa.me/${numeroEmpresa}?text=${encodeURIComponent(mensagem)}`;
+    const urlWhatsApp = linkWhatsApp(mensagem);
 
 
     window.open(urlWhatsApp, '_blank');

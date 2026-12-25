@@ -1,169 +1,334 @@
-import { buscarProdutos, produtos } from '../data/produtos.js';
+import { formatarPrecoProduto } from '../data/produtos.js';
+import { escapeHtml } from './html.js';
 
-function normalize(value) {
-  return value
-    .toString()
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[^a-z0-9\s]/g, '');
+/* ---------- Motor de pesquisa (sem DOM, testado em tests/) ---------- */
+
+const MAX_SUGESTOES = 6;
+const PALAVRAS_IGNORADAS = new Set(['de', 'da', 'do', 'das', 'dos', 'com', 'e']);
+
+// Do campo mais importante para o menos importante. O preço fica de fora.
+const PESOS = { nome: 100, palavras: 40, categoria: 15, descricao: 5 };
+const EXATA = 1;
+const INICIO = 0.7;
+const APROXIMADA = 0.5;
+
+export function normalize(value) {
+    return String(value ?? '')
+        .normalize('NFD')
+        .replace(/\p{M}/gu, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
 }
 
-function inferProductId(card) {
-  const title = card.querySelector('h3')?.textContent?.trim() || '';
-  if (!title) {
-    return '';
-  }
-
-  const directMatch = produtos.find((produto) => normalize(produto.nome) === normalize(title));
-  if (directMatch) {
-    return directMatch.id;
-  }
-
-  return produtos.find((produto) => normalize(produto.nome).includes(normalize(title)) || normalize(title).includes(normalize(produto.nome)))?.id || '';
+function palavrasDe(texto) {
+    return normalize(texto).split(' ').filter((palavra) => palavra && !PALAVRAS_IGNORADAS.has(palavra));
 }
 
-export function iniciarPesquisa() {
-  const searchWrapper = document.querySelector('[data-search]');
-  const searchForm = document.querySelector('[data-search-form]');
-  const searchInput = document.querySelector('[data-search-input]');
-  const searchSuggestions = document.querySelector('[data-search-suggestions]');
-  const searchToggle = document.querySelector('[data-search-toggle]');
+const PLURAIS = [
+    [/(oes|aes|aos)$/, 'ao'], // pães -> pão
+    [/([aeo])is$/, '$1l'],    // rissóis -> rissol
+    [/ns$/, 'm'],
+    [/([rz])es$/, '$1'],      // flores -> flor
+    [/s$/, '']
+];
 
-  if (!searchWrapper || !searchForm || !searchInput || !searchSuggestions || !searchToggle) {
-    return;
-  }
-
-  const renderSuggestions = (value = '') => {
-    const matches = buscarProdutos(value);
-
-    if (!value.trim() && matches.length === 0) {
-      searchSuggestions.innerHTML = '';
-      searchSuggestions.classList.remove('is-visible');
-      return;
+function singular(palavra) {
+    if (palavra.length < 4) {
+        return palavra;
     }
 
-    searchSuggestions.innerHTML = matches
-      .map((produto) => `
-        <li>
-          <button class="search-suggestion" type="button" data-search-result="${produto.nome}">
-            <span>${produto.nome}</span>
-            <small>${produto.categoria}</small>
-          </button>
+    const regra = PLURAIS.find(([fim]) => fim.test(palavra));
+    return regra ? palavra.replace(regra[0], regra[1]) : palavra;
+}
+
+// Número de letras trocadas, a mais, a menos ou fora de ordem.
+function distancia(a, b) {
+    const linhas = [Array.from({ length: b.length + 1 }, (_, j) => j)];
+
+    for (let i = 1; i <= a.length; i += 1) {
+        linhas[i] = [i];
+        for (let j = 1; j <= b.length; j += 1) {
+            const custo = a[i - 1] === b[j - 1] ? 0 : 1;
+            linhas[i][j] = Math.min(linhas[i - 1][j] + 1, linhas[i][j - 1] + 1, linhas[i - 1][j - 1] + custo);
+            if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+                linhas[i][j] = Math.min(linhas[i][j], linhas[i - 2][j - 2] + 1);
+            }
+        }
+    }
+
+    return linhas[a.length][b.length];
+}
+
+function parecida(procurada, palavra) {
+    if (procurada.length < 4 || palavra.length < 4) {
+        return false;
+    }
+
+    // Palavras curtas têm de começar pela mesma letra ("cola" não é "bola").
+    if (procurada.length < 6 && procurada[0] !== palavra[0]) {
+        return false;
+    }
+
+    if (distancia(singular(procurada), singular(palavra)) <= (procurada.length >= 8 ? 2 : 1)) {
+        return true;
+    }
+
+    // Palavra ainda a ser escrita: "chocla" -> "chocola(te)".
+    return procurada.length >= 6
+        && palavra.length > procurada.length
+        && distancia(procurada, palavra.slice(0, procurada.length + 1)) <= 1;
+}
+
+function qualidade(procurada, palavra, aceitaErros) {
+    if (singular(procurada) === singular(palavra)) {
+        return EXATA;
+    }
+
+    if (palavra.startsWith(procurada)) {
+        return INICIO;
+    }
+
+    return aceitaErros && parecida(procurada, palavra) ? APROXIMADA : 0;
+}
+
+function pontuar(entrada, procurada, aceitaErros) {
+    let melhor = 0;
+
+    for (const [campo, peso] of Object.entries(PESOS)) {
+        for (const palavra of entrada.campos[campo]) {
+            const valor = qualidade(procurada, palavra, aceitaErros);
+            // Na descrição só contam palavras completas e bem escritas:
+            // "pau" não deve encontrar "pausa".
+            if (campo !== 'descricao' || valor === EXATA) {
+                melhor = Math.max(melhor, peso * valor);
+            }
+        }
+    }
+
+    return melhor;
+}
+
+export function criarPesquisa(produtos, sinonimos = {}) {
+    const grupos = Object.entries(sinonimos).map(([termo, outros]) => ({
+        termo: palavrasDe(termo).map(singular),
+        outros: [].concat(outros).flatMap(palavrasDe)
+    }));
+
+    const comSinonimos = (texto) => {
+        const palavras = palavrasDe(texto);
+        const base = new Set(palavras.map(singular));
+        const extra = grupos
+            .filter(({ termo }) => termo.length && termo.every((palavra) => base.has(palavra)))
+            .flatMap(({ outros }) => outros);
+        return [...new Set([...palavras, ...extra])];
+    };
+
+    const indice = produtos.map((produto) => ({
+        produto,
+        nome: palavrasDe(produto.nome).join(' '),
+        campos: {
+            nome: comSinonimos(produto.nome),
+            palavras: comSinonimos([].concat(produto.palavras || []).join(' ')),
+            categoria: comSinonimos(produto.categoria),
+            descricao: comSinonimos(produto.descricao)
+        }
+    }));
+
+    // Devolve todos os produtos que contêm todas as palavras, por relevância.
+    return function pesquisar(consulta) {
+        let procuradas = palavrasDe(consulta);
+
+        // Uma letra solta no fim é uma palavra que ainda está a ser escrita.
+        if (procuradas.length > 1 && procuradas.at(-1).length === 1) {
+            procuradas = procuradas.slice(0, -1);
+        }
+
+        if (!procuradas.length) {
+            return normalize(consulta) || !String(consulta ?? '').trim() ? [...produtos] : [];
+        }
+
+        const frase = procuradas.join(' ');
+        const procurar = (aceitaErros) => indice
+            .map((entrada) => {
+                const pontos = procuradas.map((palavra) => pontuar(entrada, palavra, aceitaErros(palavra)));
+                const bonus = (entrada.nome === frase ? 50 : 0) + (entrada.nome.startsWith(frase) ? 10 : 0);
+                return {
+                    produto: entrada.produto,
+                    pontos: pontos.every(Boolean) ? pontos.reduce((soma, valor) => soma + valor, bonus) : 0
+                };
+            })
+            .filter(({ pontos }) => pontos > 0)
+            .sort((a, b) => b.pontos - a.pontos)
+            .map(({ produto }) => produto);
+
+        // Só se aceitam erros quando a palavra, tal como foi escrita, não existe.
+        const existe = (palavra) => indice.some((entrada) => pontuar(entrada, palavra, false));
+        const tentativas = [() => false, (palavra) => !existe(palavra), () => true];
+
+        for (const tentativa of tentativas) {
+            const resultados = procurar(tentativa);
+            if (resultados.length) {
+                return resultados;
+            }
+        }
+
+        return [];
+    };
+}
+
+/* ---------- Sugestões no cabeçalho ---------- */
+
+export function linkProduto(produto) {
+    return `produtos.html#produto-${encodeURIComponent(produto.id)}`;
+}
+
+function sugestaoHtml(produto, indice) {
+    return `
+        <li class="search-suggestion" id="sugestao-${indice}" role="option" aria-selected="false" data-href="${escapeHtml(linkProduto(produto))}">
+            <img src="${escapeHtml(produto.imagem)}" alt="" width="48" height="48">
+            <span>${escapeHtml(produto.nome)}</span>
+            <small>${escapeHtml(formatarPrecoProduto(produto))}</small>
         </li>
-      `)
-      .join('');
-
-    searchSuggestions.classList.toggle('is-visible', matches.length > 0);
-  };
-
-  const openSearch = () => {
-    searchWrapper.classList.add('is-open');
-    searchToggle.setAttribute('aria-expanded', 'true');
-    searchInput.focus();
-    renderSuggestions(searchInput.value);
-  };
-
-  const closeSearch = () => {
-    searchWrapper.classList.remove('is-open');
-    searchToggle.setAttribute('aria-expanded', 'false');
-    searchSuggestions.classList.remove('is-visible');
-    searchSuggestions.innerHTML = '';
-  };
-
-  searchToggle.addEventListener('click', (event) => {
-    event.preventDefault();
-    const isOpen = searchWrapper.classList.contains('is-open');
-
-    if (isOpen) {
-      closeSearch();
-      return;
-    }
-
-    openSearch();
-  });
-
-  searchInput.addEventListener('input', () => {
-    renderSuggestions(searchInput.value);
-  });
-
-  searchInput.addEventListener('focus', () => {
-    renderSuggestions(searchInput.value);
-  });
-
-  searchForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const query = searchInput.value.trim();
-
-    if (!query) {
-      window.location.href = 'produtos.html';
-      return;
-    }
-
-    window.location.href = `produtos.html?q=${encodeURIComponent(query)}`;
-  });
-
-  searchSuggestions.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-search-result]');
-
-    if (!button) {
-      return;
-    }
-
-    searchInput.value = button.dataset.searchResult;
-    searchForm.requestSubmit();
-  });
-
-  document.addEventListener('click', (event) => {
-    if (!searchWrapper.contains(event.target)) {
-      closeSearch();
-    }
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      closeSearch();
-    }
-  });
-
-  const params = new URLSearchParams(window.location.search);
-  const queryParam = params.get('q');
-
-  if (window.location.pathname.includes('produtos.html') && queryParam) {
-    searchInput.value = queryParam;
-    highlightMatches(queryParam);
-  }
+    `;
 }
 
-function highlightMatches(query) {
-  const cards = Array.from(document.querySelectorAll('.produto-card'));
-  if (!cards.length) {
-    return;
-  }
+export function iniciarPesquisa(pesquisar) {
+    const wrapper = document.querySelector('[data-search]');
+    const form = document.querySelector('[data-search-form]');
+    const input = document.querySelector('[data-search-input]');
+    const lista = document.querySelector('[data-search-suggestions]');
+    const toggle = document.querySelector('[data-search-toggle]');
 
-  cards.forEach((card) => {
-    if (!card.dataset.productId) {
-      const inferredId = inferProductId(card);
-      if (inferredId) {
-        card.dataset.productId = inferredId;
-      }
+    if (!wrapper || !form || !input || !lista || !toggle) {
+        return;
     }
-  });
 
-  const normalizedQuery = normalize(query);
-  const matches = new Set(
-    buscarProdutos(query)
-      .map((produto) => produto.id)
-  );
+    // Na página de produtos há um campo próprio, que filtra a página toda.
+    const campoDaPagina = document.querySelector('[data-catalogo-input]');
+    if (campoDaPagina) {
+        toggle.removeAttribute('aria-expanded');
+        toggle.addEventListener('click', () => {
+            campoDaPagina.focus({ preventScroll: true });
+            campoDaPagina.scrollIntoView({ block: 'center' });
+        });
+        return;
+    }
 
-  cards.forEach((card) => {
-    const isMatch = matches.has(card.dataset.productId);
-    card.classList.toggle('is-highlighted', isMatch);
-    card.classList.toggle('is-muted', !isMatch && normalizedQuery);
-  });
+    let ativa = -1;
 
-  const firstMatch = cards.find((card) => matches.has(card.dataset.productId));
-  if (firstMatch) {
-    firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
+    lista.id = 'search-suggestions';
+    lista.setAttribute('role', 'listbox');
+    lista.setAttribute('aria-label', 'Produtos sugeridos');
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', lista.id);
+    input.setAttribute('aria-expanded', 'false');
+    input.autocomplete = 'off';
+    lista.insertAdjacentHTML('afterend', `
+        <p class="search-status" role="status" data-search-status></p>
+        <a class="search-all" href="produtos.html" data-search-all hidden>Ver todos os resultados</a>
+    `);
+
+    const estado = wrapper.querySelector('[data-search-status]');
+    const verTodos = wrapper.querySelector('[data-search-all]');
+    const linkResultados = () => `produtos.html?q=${encodeURIComponent(input.value.trim())}`;
+
+    const marcar = (indice) => {
+        const opcoes = [...lista.children];
+        ativa = indice;
+        opcoes.forEach((opcao, i) => opcao.setAttribute('aria-selected', String(i === ativa)));
+
+        if (opcoes[ativa]) {
+            input.setAttribute('aria-activedescendant', opcoes[ativa].id);
+            opcoes[ativa].scrollIntoView({ block: 'nearest' });
+        } else {
+            input.removeAttribute('aria-activedescendant');
+        }
+    };
+
+    const mostrar = () => {
+        const consulta = input.value.trim();
+        const resultados = consulta ? pesquisar(consulta) : [];
+
+        lista.innerHTML = resultados.slice(0, MAX_SUGESTOES).map(sugestaoHtml).join('');
+        input.setAttribute('aria-expanded', String(resultados.length > 0));
+        verTodos.hidden = resultados.length <= MAX_SUGESTOES;
+        verTodos.href = linkResultados();
+        marcar(-1);
+
+        if (!consulta) {
+            estado.textContent = '';
+        } else if (!resultados.length) {
+            estado.textContent = `Sem resultados para “${consulta}”.`;
+        } else {
+            estado.textContent = resultados.length === 1 ? '1 resultado' : `${resultados.length} resultados`;
+        }
+    };
+
+    const abrir = () => {
+        wrapper.classList.add('is-open');
+        toggle.setAttribute('aria-expanded', 'true');
+        input.focus();
+        mostrar();
+    };
+
+    const fechar = () => {
+        wrapper.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        input.setAttribute('aria-expanded', 'false');
+        marcar(-1);
+    };
+
+    toggle.addEventListener('click', () => (wrapper.classList.contains('is-open') ? fechar() : abrir()));
+    input.addEventListener('input', mostrar);
+
+    input.addEventListener('keydown', (event) => {
+        const total = lista.children.length;
+
+        if (total && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+            event.preventDefault();
+            const passo = event.key === 'ArrowDown' ? 1 : -1;
+            // A posição -1 é o próprio campo de texto.
+            marcar(((ativa + 1 + passo + total + 1) % (total + 1)) - 1);
+        }
+    });
+
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const escolhida = lista.children[ativa];
+
+        if (escolhida) {
+            window.location.href = escolhida.dataset.href;
+        } else {
+            window.location.href = input.value.trim() ? linkResultados() : 'produtos.html';
+        }
+    });
+
+    lista.addEventListener('click', (event) => {
+        const opcao = event.target.closest('[data-href]');
+        if (opcao) {
+            window.location.href = opcao.dataset.href;
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!wrapper.contains(event.target)) {
+            fechar();
+        }
+    });
+
+    wrapper.addEventListener('focusout', (event) => {
+        if (event.relatedTarget && !wrapper.contains(event.relatedTarget)) {
+            fechar();
+        }
+    });
+
+    wrapper.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && wrapper.classList.contains('is-open')) {
+            event.preventDefault();
+            fechar();
+            toggle.focus();
+        }
+    });
 }

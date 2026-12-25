@@ -1,21 +1,12 @@
 import {
     formatarPrecoProduto,
     produtoPorId,
-    produtosEmDestaque,
-    produtosPorCategoria
+    produtosEmDestaque
 } from '../data/produtos.js';
 import { addCartItem, updateCartCount } from './cart.js';
+import { escapeHtml } from './html.js';
 
-function escapeHtml(value) {
-    return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
-
-function productCard(produto, { catalogo = false, fade = false } = {}) {
+export function productCard(produto, { catalogo = false, fade = false } = {}) {
     const classes = [
         'produto-card',
         catalogo ? 'catalogo-card' : '',
@@ -28,7 +19,7 @@ function productCard(produto, { catalogo = false, fade = false } = {}) {
         : '';
 
     return `
-        <article class="${classes}" data-product-id="${escapeHtml(produto.id)}">
+        <article class="${classes}" data-product-id="${escapeHtml(produto.id)}"${catalogo ? ` id="produto-${escapeHtml(produto.id)}" tabindex="-1"` : ''}>
             <img src="${escapeHtml(produto.imagem)}" alt="${escapeHtml(produto.alt || produto.nome)}" width="420" height="300" loading="lazy" decoding="async">
             <div class="produto-info">
                 ${etiqueta}
@@ -55,17 +46,6 @@ function renderFeaturedProducts() {
             : featuredProducts;
 
         container.innerHTML = products.map((produto) => productCard(produto, { fade: true })).join('');
-    });
-}
-
-function renderCategoryProducts() {
-    const containers = document.querySelectorAll('[data-products-category]');
-
-    containers.forEach((container) => {
-        const category = container.dataset.productsCategory;
-        const products = produtosPorCategoria(category);
-
-        container.innerHTML = products.map((produto) => productCard(produto, { catalogo: true })).join('');
     });
 }
 
@@ -98,7 +78,6 @@ function bindCartActions() {
 
 export function iniciarProdutos() {
     renderFeaturedProducts();
-    renderCategoryProducts();
     bindCartActions();
     updateCartCount();
 }

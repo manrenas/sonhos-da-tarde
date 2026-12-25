@@ -76,34 +76,17 @@
                 <p>Uma seleção organizada para celebrações, partilhas em família e pausas doces do dia a dia.</p>
             </div>
 
-            <section class="categoria-produtos" aria-labelledby="bolos-doces">
-                <div class="categoria-cabecalho">
-                    <span>01</span>
-                    <h2 id="bolos-doces">Bolos e Doces</h2>
+            <form class="catalogo-barra" role="search" aria-label="Procurar na lista de produtos" data-catalogo>
+                <div class="catalogo-campo">
+                    <label class="visually-hidden" for="catalogo-pesquisa">Pesquisar produtos</label>
+                    <input id="catalogo-pesquisa" type="search" placeholder="Ex.: bolo de chocolate" autocomplete="off" enterkeyhint="search" data-catalogo-input>
+                    <button class="filtro" type="button" data-catalogo-limpar hidden>Limpar</button>
                 </div>
+                <div class="catalogo-filtros" role="group" aria-label="Filtrar por categoria" data-catalogo-filtros></div>
+                <p class="catalogo-contador" role="status" data-catalogo-contador></p>
+            </form>
 
-                <div class="produtos-grid produtos-grid-catalogo" data-products-category="Bolos e Doces"></div>
-            </section>
-
-            <section class="categoria-produtos" aria-labelledby="tortas-tarteletes">
-                <div class="categoria-cabecalho"><span>02</span><h2 id="tortas-tarteletes">Tortas e Tarteletes</h2></div>
-                <div class="produtos-grid produtos-grid-catalogo compacto" data-products-category="Tortas e Tarteletes"></div>
-            </section>
-
-            <section class="categoria-produtos" aria-labelledby="salgados">
-                <div class="categoria-cabecalho"><span>03</span><h2 id="salgados">Salgados</h2></div>
-                <div class="produtos-grid produtos-grid-catalogo compacto" data-products-category="Salgados"></div>
-            </section>
-
-            <section class="categoria-produtos" aria-labelledby="charutos">
-                <div class="categoria-cabecalho"><span>04</span><h2 id="charutos">Charutos</h2></div>
-                <div class="produtos-grid produtos-grid-catalogo compacto" data-products-category="Charutos"></div>
-            </section>
-
-            <section class="categoria-produtos" aria-labelledby="pao">
-                <div class="categoria-cabecalho"><span>05</span><h2 id="pao">Pão</h2></div>
-                <div class="produtos-grid produtos-grid-catalogo compacto" data-products-category="Pão"></div>
-            </section>
+            <div class="catalogo-resultados" data-catalogo-resultados></div>
         </section>
     </main>
 
