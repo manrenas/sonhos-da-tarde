@@ -47,4 +47,6 @@ export function iniciarMenu() {
 
     // Ao rodar o telemóvel ou alargar a janela, a página não pode ficar bloqueada.
     telemovel.addEventListener("change", () => mostrar(false));
+    // Nem ao voltar atrás para uma página que ficou com o menu aberto.
+    window.addEventListener("pagehide", () => mostrar(false));
 }

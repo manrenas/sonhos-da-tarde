@@ -331,11 +331,6 @@ textarea:focus-visible{
     transition:transform .25s var(--curva);
 }
 
-.nav a:hover,
-.nav a[aria-current="page"]{
-    color:var(--dourado-vidro);
-}
-
 .nav a:hover::after,
 .nav a[aria-current="page"]::after{
     transform:scaleX(1);
@@ -366,11 +361,23 @@ textarea:focus-visible{
 
     .nav a:hover,
     .nav a[aria-current="page"]{
+        color:var(--dourado-vidro);
         background:var(--vidro-forte);
     }
 
     .nav a[aria-current="page"]{
         box-shadow:var(--vidro-brilho), 0 0 0 1px var(--linha), 0 4px 12px rgba(40,20,8,0.08);
+    }
+}
+
+/* Para caber tudo numa linha. */
+@media (min-width:900px) and (max-width:1023px){
+    .nav{
+        gap:0;
+    }
+
+    .nav a{
+        padding-inline:10px;
     }
 }
 
@@ -468,6 +475,7 @@ textarea:focus-visible{
 
     .js .nav a[aria-current="page"]::after{
         margin-top:0;
+        transform-origin:center;
         border:0;
         border-radius:50%;
         background:var(--dourado);
@@ -809,10 +817,18 @@ textarea:focus-visible{
     mask-image:linear-gradient(to bottom, #000 80%, rgba(0,0,0,.55) 90%, transparent 100%);
 }
 
-/* Fotos ao alto: mostra a base do bolo, que ficava na parte dissolvida.
+/* Mostra a base destes bolos, que ficava na parte dissolvida.
    Ligado ao ficheiro: se a foto for trocada, deixa de se aplicar. */
 .produto-card img[src*="/mini-bolo-"]{
     object-position:50% 100%;
+}
+
+.produto-card img[src*="/bolo-chocolate-1."]{
+    object-position:50% 85%;
+}
+
+.produto-card img:is([src*="/bolo-chocolate-3."], [src*="/bolo-simples."]){
+    object-position:50% 80%;
 }
 
 /* O texto sobe só sobre a parte já dissolvida da foto. */

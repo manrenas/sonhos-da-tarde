@@ -1,7 +1,7 @@
 import { formatarKwanza, formatarPrecoProduto, temNomeRepetido } from '../data/produtos.js';
 import { linkProduto } from './search.js';
 
-const SITE = 'https://manrenas.github.io/sonhos-da-tarde/';
+const SITE = 'https://sonhosdatarde.pages.dev/';
 
 // Um "pedido" é uma lista de { produto, quantidade }.
 export function precoComPrefixo(valor, aPartirDe) {
