@@ -31,6 +31,9 @@ export function iniciarFlutuantes() {
         pedido ||= requestAnimationFrame(verificar);
     };
 
+    verificar();
+    document.querySelector('.whatsapp')?.classList.add('pronto');
+
     window.addEventListener('scroll', agendar, { passive: true });
     window.addEventListener('resize', agendar);
     new ResizeObserver(agendar).observe(document.body);

@@ -107,5 +107,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`Servidor ativo em http://localhost:${port}`);
+  console.log(`Servidor ativo em http://localhost:${server.address().port}`);
 });

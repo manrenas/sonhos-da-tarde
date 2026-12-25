@@ -76,6 +76,7 @@
     --superficie:#ffffff;        /* cards e painéis */
     --superficie-suave:#fffaf7;
     --campo:#ffffff;             /* campos de formulário */
+    --provisorio:rgba(107,58,30,0.09); /* enquanto carrega */
     --realce:#fff5f7;            /* etiquetas e item escolhido */
     --bloco-escuro:#1a1a1a;      /* secção "A evolução" */
     --texto:#1a1a1a;
@@ -119,6 +120,7 @@
     --superficie:#261b18;
     --superficie-suave:#261b18;
     --campo:#171110;
+    --provisorio:rgba(247,239,233,0.09);
     --realce:#3a2a25;
     --bloco-escuro:#261b18;
     --texto:#f7efe9;
@@ -860,7 +862,7 @@ textarea:focus-visible{
 .provisorio-foto{
     width:100%;
     height:290px;
-    background:var(--realce); /* enquanto a foto não chega */
+    background:var(--provisorio); /* enquanto a foto não chega */
     object-fit:cover;
     -webkit-mask-image:linear-gradient(to bottom, #000 80%, rgba(0,0,0,.55) 90%, transparent 100%);
     mask-image:linear-gradient(to bottom, #000 80%, rgba(0,0,0,.55) 90%, transparent 100%);
@@ -2272,6 +2274,17 @@ textarea:focus-visible{
     visibility:hidden;
 }
 
+/* Só aparece depois de js/modules/flutuantes.js ver se tapa alguma coisa. Se esse falhar, aparece na mesma. */
+@media (max-width:820px){
+    .js .whatsapp:not(.pronto){
+        animation:surgir .2s 5s both;
+    }
+}
+
+@keyframes surgir{
+    from{ opacity:0; visibility:hidden; }
+}
+
 @media(max-width:760px){
     .scroll-top-btn{
         right:16px;
@@ -2332,7 +2345,7 @@ textarea:focus-visible{
 
 
 .gallery-card img{
-    background:var(--realce);
+    background:var(--provisorio);
     width:100%;
     height:200px;
     object-fit:cover;
@@ -2369,7 +2382,7 @@ textarea:focus-visible{
 }
 
 .blog-card img{
-    background:var(--realce);
+    background:var(--provisorio);
     width:100%;
     height:210px;
     object-fit:cover;
@@ -2674,19 +2687,19 @@ textarea:focus-visible{
 .provisorio :is(h3, h2, .produto-info p, .produto-preco, strong, .lista-item-acoes span){
     align-self:flex-start;
     border-radius:8px;
-    background:var(--realce);
+    background:var(--provisorio);
 }
 
 .produto-card.provisorio p,
 .lista-item.provisorio p{
     border-radius:8px;
-    background:var(--realce);
+    background:var(--provisorio);
 }
 
 .provisorio .btn,
 .filtro.provisorio{
     border-color:transparent;
-    background:var(--realce);
+    background:var(--provisorio);
     box-shadow:none;
 }
 
@@ -2700,7 +2713,7 @@ textarea:focus-visible{
     width:132px;
     height:34px;
     border-radius:999px;
-    background:var(--realce);
+    background:var(--provisorio);
 }
 
 /* A página de produtos é comprida: assim o rodapé e a posição de scroll não mudam. */

@@ -69,12 +69,15 @@ await gravar('data/produtos.json', JSON.stringify(produtos));
 await gravar('data/sinonimos.json', JSON.stringify(JSON.parse(await ler('data/sinonimos.json'))));
 
 // Páginas
+const whats = `data:image/png;base64,${await fs.readFile(path.join(raiz, 'assets/icones/whats.png'), 'base64')}`;
 const paginas = (await fs.readdir(raiz)).filter((nome) => nome.endsWith('.html'));
 for (const nome of paginas) {
     const html = await substituir(await ler(nome), /<script src="(js\/[\w-]+\.js)"><\/script>/g, async (_, caminho) => (
         `<script>${(await transform(await ler(caminho), { minify: true, charset: 'utf8' })).code.trim()}</script>`
     ));
-    await gravar(nome, await versionar(html));
+    // O ícone do botão flutuante, para o círculo verde nunca aparecer vazio.
+    const comIcone = html.replace(/(class="whatsapp"[^>]*>\s*<img src=")assets\/icones\/whats\.png/, `$1${whats}`);
+    await gravar(nome, await versionar(comIcone));
 }
 
 console.log(`_site pronto: ${paginas.length} páginas.`);
