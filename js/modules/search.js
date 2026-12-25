@@ -4,7 +4,7 @@ import { escapeHtml } from './html.js';
 /* ---------- Motor de pesquisa (sem DOM, testado em tests/) ---------- */
 
 const MAX_SUGESTOES = 6;
-const PALAVRAS_IGNORADAS = new Set(['de', 'da', 'do', 'das', 'dos', 'com', 'e']);
+const PALAVRAS_IGNORADAS = new Set(['de', 'da', 'do', 'das', 'dos', 'com', 'para', 'e']);
 
 // Do campo mais importante para o menos importante. O preço fica de fora.
 const PESOS = { nome: 100, palavras: 40, categoria: 15, descricao: 5 };
@@ -135,7 +135,7 @@ export function criarPesquisa(produtos, sinonimos = {}) {
         }
     }));
 
-    // Devolve todos os produtos que contêm todas as palavras, por relevância.
+    // Devolve os produtos que contêm todas as palavras conhecidas, por relevância.
     return function pesquisar(consulta) {
         let procuradas = palavrasDe(consulta);
 
@@ -149,9 +149,9 @@ export function criarPesquisa(produtos, sinonimos = {}) {
         }
 
         const frase = procuradas.join(' ');
-        const procurar = (aceitaErros) => indice
+        const procurar = (palavras, aceitaErros) => indice
             .map((entrada) => {
-                const pontos = procuradas.map((palavra) => pontuar(entrada, palavra, aceitaErros(palavra)));
+                const pontos = palavras.map((palavra) => pontuar(entrada, palavra, aceitaErros(palavra)));
                 const bonus = (entrada.nome === frase ? 50 : 0) + (entrada.nome.startsWith(frase) ? 10 : 0);
                 return {
                     produto: entrada.produto,
@@ -163,17 +163,22 @@ export function criarPesquisa(produtos, sinonimos = {}) {
             .map(({ produto }) => produto);
 
         // Só se aceitam erros quando a palavra, tal como foi escrita, não existe.
-        const existe = (palavra) => indice.some((entrada) => pontuar(entrada, palavra, false));
-        const tentativas = [() => false, (palavra) => !existe(palavra), () => true];
+        const existe = (palavra, aceitaErros) => indice.some((entrada) => pontuar(entrada, palavra, aceitaErros));
+        const tentativas = [() => false, (palavra) => !existe(palavra, false), () => true];
 
         for (const tentativa of tentativas) {
-            const resultados = procurar(tentativa);
+            const resultados = procurar(procuradas, tentativa);
             if (resultados.length) {
                 return resultados;
             }
         }
 
-        return [];
+        // "doces festa": se nada tem todas as palavras, ignoram-se as que não
+        // existem no catálogo, nem com erros.
+        const conhecidas = procuradas.filter((palavra) => existe(palavra, true));
+        return conhecidas.length && conhecidas.length < procuradas.length
+            ? pesquisar(conhecidas.join(' '))
+            : [];
     };
 }
 

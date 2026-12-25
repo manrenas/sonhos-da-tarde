@@ -73,6 +73,18 @@ test('não aceita erros em palavras curtas nem traz resultados absurdos', () => 
     }
 });
 
+test('"bolinho" encontra o mesmo que "bolo"', () => {
+    assert.deepEqual(ids('bolinho').sort(), ids('bolo').sort());
+    assert.deepEqual(ids('bolinhos').sort(), ids('bolo').sort());
+});
+
+test('ignora palavras que não existem no catálogo', () => {
+    assert.equal(ids('bolo de aniversário para criança')[0], 'bolo-aniversario');
+    assert.deepEqual(ids('doces festa'), ids('doces'));
+    assert.ok(ids('doces festa').length);
+    iguais('pudim caseirinho', []);
+});
+
 test('o preço não entra na pesquisa', () => {
     iguais('30000', []);
     iguais('30.000 Kz', []);
