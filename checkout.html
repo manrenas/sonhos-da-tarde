@@ -2,6 +2,7 @@
 <html lang="pt">
 <head>
     <meta charset="UTF-8">
+    <meta name="robots" content="noindex">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-32Z9QGGYF3"></script>
     <script>
@@ -10,8 +11,8 @@
         gtag('js', new Date());
         gtag('config', 'G-32Z9QGGYF3');
     </script>
-    <title>Checkout | Sonhos da Tarde</title>
-    <meta name="description" content="Finalize a sua encomenda da Sonhos da Tarde com facilidade e rapidez.">
+    <title>Lista de pedido | Sonhos da Tarde</title>
+    <meta name="description" content="Reveja a sua lista de pedido e envie-a à Sonhos da Tarde pelo WhatsApp.">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <script src="js/tema.js"></script>
     <link rel="stylesheet" href="css/style.css">
@@ -24,7 +25,7 @@
         <div class="header-actions">
     <div class="search-wrapper" data-search>
         <button class="header-btn" type="button" data-search-toggle aria-label="Pesquisar produtos" aria-expanded="false">
-            <img src="assets/icones/busca.png" alt="Pesquisar" width="20" height="20">
+            <span class="icone icone-lupa"></span>
         </button>
 
         <div class="search-panel" role="search">
@@ -35,15 +36,15 @@
         </div>
     </div>
         <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false">
-        <img src="assets/icones/abrir-menu.png" alt="Abrir menu" width="20" height="20">
+        <span class="icone icone-menu"></span>
         </button>
 
-        <a href="checkout.html" class="cart-btn" aria-label="Carrinho de encomendas">
-        <img src="assets/icones/carrinho-de-compras.png" alt="Carrinho" width="20" height="20">
+        <a href="checkout.html" class="cart-btn" aria-label="Lista de pedido">
+        <span class="icone icone-lista"></span>
         <span class="cart-badge" data-cart-count>0</span>
         </a>
 
-        <button class="header-btn" type="button" data-theme-toggle aria-label="Alternar tema" aria-pressed="false">🌙</button>
+        <button class="header-btn" type="button" data-theme-toggle aria-label="Alternar tema" aria-pressed="false"><span class="icone icone-tema"></span></button>
     </div>
         <nav class="nav" aria-label="Navegação principal">
             <a href="index.html">Início</a>
@@ -51,44 +52,29 @@
             <a href="sobre.html">Sobre</a>
             <a href="contacto.html">Contacto</a>
             <a href="faq.html">FAQ</a>
-            <a href="blog.html">Blog</a>
             <a href="galeria.html">Galeria</a>
         </nav>
     </header>
 
     <main>
         <section class="page-hero">
-            <span class="mini-title">Checkout</span>
-            <h1>Finalizar encomenda</h1>
-            <p>Organize o seu pedido com rapidez e receba confirmação por WhatsApp.</p>
+            <span class="mini-title">O seu pedido</span>
+            <h1>Lista de pedido</h1>
+            <p>Reveja os produtos e envie tudo numa só mensagem de WhatsApp.</p>
         </section>
 
-        <section class="contacto-page">
-            <div class="order-summary">
-                <h2>Resumo do pedido</h2>
-                <div id="checkout-items"></div>
-                <div class="checkout-total"><strong>Total:</strong> <span id="checkout-total">0 Kz</span></div>
-            </div>
-            <div class="contacto-form">
-                <h2>Dados para entrega</h2>
-                <form id="checkout-form">
-                    <label for="nome">Nome</label>
-                    <input id="nome" name="nome" required>
-                    <label for="telefone">Telefone</label>
-                    <input id="telefone" name="telefone" required>
-                    <label for="whatsapp">WhatsApp</label>
-                    <input id="whatsapp" name="whatsapp" required>
-                    <label for="endereco">Endereço</label>
-                    <input id="endereco" name="endereco" required>
-                    <label for="data">Data pretendida</label>
-                    <input id="data" name="data" type="date" required>
-                    <label for="hora">Hora pretendida</label>
-                    <input id="hora" name="hora" type="time" required>
-                    <label for="observacoes">Observações</label>
-                    <textarea id="observacoes" name="observacoes"></textarea>
-                    <button class="btn btn-primary" type="submit">Confirmar encomenda</button>
-                    <p id="checkout-message" class="visually-hidden"></p>
-                </form>
+        <section class="contacto-page lista-page">
+            <div class="lista-cartao">
+                <h2>Produtos escolhidos</h2>
+                <div id="lista-itens"></div>
+                <div id="lista-resumo" hidden>
+                    <p class="lista-total" role="status"><strong>Total:</strong> <span id="lista-total"></span></p>
+                    <p class="lista-nota">Ao enviar, o WhatsApp abre com a lista já escrita. A data, a entrega e o pagamento combinam-se por lá.</p>
+                    <div class="lista-acoes">
+                        <a class="btn btn-primary" id="lista-enviar" target="_blank" rel="noopener">Enviar pedido no WhatsApp</a>
+                        <button class="btn btn-outline-dark" id="lista-limpar" type="button">Limpar lista</button>
+                    </div>
+                </div>
             </div>
         </section>
     </main>
@@ -108,7 +94,6 @@
                 <a href="depoimentos.html">Depoimentos</a>
                 <a href="contacto.html">Contacto</a>
                 <a href="faq.html">FAQ</a>
-                <a href="blog.html">Blog</a>
                 <a href="galeria.html">Galeria</a>
             </div>
 

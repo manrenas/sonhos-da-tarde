@@ -17,8 +17,16 @@ export async function carregarDados() {
     lerJson('sinonimos.json').catch(() => ({}))
   ]);
 
-  produtos = lista;
+  definirProdutos(lista);
   return { produtos, sinonimos };
+}
+
+export function definirProdutos(lista) {
+  produtos = lista;
+}
+
+export function temNomeRepetido({ nome }) {
+  return produtos.filter((produto) => produto.nome === nome).length > 1;
 }
 
 export function produtoPorId(id) {
@@ -34,6 +42,6 @@ export function formatarKwanza(valor) {
 }
 
 export function formatarPrecoProduto(produto) {
-  const preco = formatarKwanza(produto?.preco || 0);
+  const preco = `${produto?.aPartirDe ? 'a partir de ' : ''}${formatarKwanza(produto?.preco || 0)}`;
   return produto?.unidade ? `${preco}/${produto.unidade}` : preco;
 }

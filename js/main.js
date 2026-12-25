@@ -6,7 +6,8 @@ import { iniciarAnimacoes } from "./modules/animations.js";
 import { iniciarDarkMode } from "./modules/darkMode.js";
 import { iniciarCart } from "./modules/cart.js";
 import { iniciarProdutos } from "./modules/products.js";
-import { bloquearCheckout, iniciarCheckout } from "./modules/checkout.js";
+import { iniciarLista } from "./modules/lista.js";
+import { iniciarFlutuantes } from "./modules/flutuantes.js";
 import { iniciarGaleria } from "./modules/gallery.js";
 import { iniciarScrollTop } from "./modules/scrollTop.js";
 import { iniciarBlog } from "./modules/blog.js";
@@ -26,7 +27,7 @@ iniciarGaleria();
 iniciarScrollTop();
 iniciarBlog();
 iniciarMapa();
-bloquearCheckout(true);
+iniciarFlutuantes();
 
 try {
     const { produtos, sinonimos } = await carregarDados();
@@ -35,14 +36,12 @@ try {
     iniciarProdutos();
     iniciarCatalogo(produtos, pesquisar);
     iniciarPesquisa(pesquisar);
-    iniciarCheckout();
-    bloquearCheckout(false);
+    iniciarLista();
     iniciarAnimacoes(); // cards criados agora
 } catch (erro) {
     console.error(erro);
     const aviso = "Não foi possível carregar os produtos. Atualize a página ou fale connosco pelo WhatsApp.";
-    document.querySelectorAll("[data-catalogo-resultados], [data-featured-products]").forEach((alvo) => {
+    document.querySelectorAll("[data-catalogo-resultados], [data-featured-products], #lista-itens").forEach((alvo) => {
         alvo.textContent = aviso;
     });
-    bloquearCheckout(true, aviso);
 }

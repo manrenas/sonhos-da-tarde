@@ -31,7 +31,7 @@
         <div class="header-actions">
     <div class="search-wrapper" data-search>
         <button class="header-btn" type="button" data-search-toggle aria-label="Pesquisar produtos" aria-expanded="false">
-            <img src="assets/icones/busca.png" alt="Pesquisar" width="20" height="20">
+            <span class="icone icone-lupa"></span>
         </button>
 
         <div class="search-panel" role="search">
@@ -42,15 +42,15 @@
         </div>
     </div>
         <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false">
-        <img src="assets/icones/abrir-menu.png" alt="Abrir menu" width="20" height="20">
+        <span class="icone icone-menu"></span>
         </button>
 
-        <a href="checkout.html" class="cart-btn" aria-label="Carrinho de encomendas">
-        <img src="assets/icones/carrinho-de-compras.png" alt="Carrinho" width="20" height="20">
+        <a href="checkout.html" class="cart-btn" aria-label="Lista de pedido">
+        <span class="icone icone-lista"></span>
         <span class="cart-badge" data-cart-count>0</span>
         </a>
 
-        <button class="header-btn" type="button" data-theme-toggle aria-label="Alternar tema" aria-pressed="false">🌙</button>
+        <button class="header-btn" type="button" data-theme-toggle aria-label="Alternar tema" aria-pressed="false"><span class="icone icone-tema"></span></button>
     </div>
         <nav class="nav" aria-label="Navegação principal">
             <a href="index.html">Início</a>
@@ -58,7 +58,6 @@
             <a href="sobre.html">Sobre</a>
             <a href="contacto.html" aria-current="page">Contacto</a>
             <a href="faq.html">FAQ</a>
-            <a href="blog.html">Blog</a>
             <a href="galeria.html">Galeria</a>
         </nav>
     </header>
@@ -88,20 +87,11 @@
                 <p><strong>Horário:</strong> Segunda a Sábado, das 07h às 19h</p>
             </div>
         
-            <div class="contacto-form" aria-labelledby="formulario-titulo">
-                <h2 id="formulario-titulo">Envie uma mensagem</h2>
-                <form action="mailto:sonhosdatarde@gmail.com" method="post" enctype="text/plain">
-                    <label for="nome">Nome</label>
-                    <input id="nome" name="nome" type="text" placeholder="O seu nome" autocomplete="name" required>
-
-                    <label for="email">Email</label>
-                    <input id="email" name="email" type="email" placeholder="O seu email" autocomplete="email" required>
-
-                    <label for="mensagem">Mensagem</label>
-                    <textarea id="mensagem" name="mensagem" placeholder="Como podemos ajudar?" required></textarea>
-
-                    <button type="submit">Enviar mensagem</button>
-                </form>
+            <div class="contacto-whatsapp">
+                <h2>Fale connosco no WhatsApp</h2>
+                <p>É a forma mais rápida de fazer uma encomenda, tirar uma dúvida ou deixar uma sugestão.</p>
+                <a class="btn btn-primary" href="https://wa.me/244926907474?text=Ol%C3%A1!%20Vim%20do%20site%20e%20gostaria%20de%20falar%20convosco." target="_blank" rel="noopener">Abrir o WhatsApp</a>
+                <p>Já sabe o que quer? <a href="produtos.html">Escolha os produtos</a> e envie-nos a sua lista de pedido.</p>
             </div>
 
         </section>
@@ -122,7 +112,6 @@
                 <a href="depoimentos.html">Depoimentos</a>
                 <a href="contacto.html">Contacto</a>
                 <a href="faq.html">FAQ</a>
-                <a href="blog.html">Blog</a>
                 <a href="galeria.html">Galeria</a>
             </div>
 

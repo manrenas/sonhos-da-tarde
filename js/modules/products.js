@@ -5,6 +5,10 @@ import {
 } from '../data/produtos.js';
 import { addCartItem, updateCartCount } from './cart.js';
 import { escapeHtml } from './html.js';
+import { mensagemProduto } from './pedido.js';
+import { linkWhatsApp } from './whatsapp.js';
+
+const ADICIONAR = 'Adicionar à lista';
 
 export function productCard(produto, { catalogo = false, fade = false } = {}) {
     const classes = [
@@ -25,8 +29,11 @@ export function productCard(produto, { catalogo = false, fade = false } = {}) {
                 ${etiqueta}
                 <h3>${escapeHtml(produto.nome)}</h3>
                 <p>${escapeHtml(produto.descricao)}</p>
-                <span>${escapeHtml(formatarPrecoProduto(produto))}</span>
-                <button class="btn btn-primary" type="button" data-add-cart="${escapeHtml(produto.id)}">Adicionar ao Carrinho</button>
+                <span class="produto-preco">${escapeHtml(formatarPrecoProduto(produto))}</span>
+                <div class="produto-acoes">
+                    <button class="btn btn-primary" type="button" data-add-cart="${escapeHtml(produto.id)}">${ADICIONAR}</button>
+                    <a class="btn btn-outline-dark" href="${escapeHtml(linkWhatsApp(mensagemProduto(produto)))}" target="_blank" rel="noopener" aria-label="Pedir no WhatsApp: ${escapeHtml(produto.nome)}">Pedir no WhatsApp</a>
+                </div>
             </div>
         </article>
     `;
@@ -65,13 +72,10 @@ function bindCartActions() {
 
         addCartItem(productId);
 
-        const previousLabel = button.textContent;
         button.textContent = 'Adicionado';
-        button.setAttribute('aria-label', 'Produto adicionado ao carrinho');
 
         window.setTimeout(() => {
-            button.textContent = previousLabel;
-            button.removeAttribute('aria-label');
+            button.textContent = ADICIONAR;
         }, 1000);
     });
 }

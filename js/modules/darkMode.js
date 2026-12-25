@@ -11,7 +11,6 @@ export function iniciarDarkMode() {
     const atualizarBotao = () => {
         const isDark = raiz.classList.contains('dark-mode');
         toggle.setAttribute('aria-pressed', String(isDark));
-        toggle.textContent = isDark ? '☀️' : '🌙';
     };
 
     atualizarBotao();

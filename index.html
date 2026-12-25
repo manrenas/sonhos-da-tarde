@@ -35,7 +35,7 @@
         <div class="header-actions">
     <div class="search-wrapper" data-search>
         <button class="header-btn" type="button" data-search-toggle aria-label="Pesquisar produtos" aria-expanded="false">
-            <img src="assets/icones/busca.png" alt="Pesquisar" width="20" height="20">
+            <span class="icone icone-lupa"></span>
         </button>
 
         <div class="search-panel" role="search">
@@ -46,15 +46,15 @@
         </div>
     </div>
         <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false">
-        <img src="assets/icones/abrir-menu.png" alt="Abrir menu" width="20" height="20">
+        <span class="icone icone-menu"></span>
         </button>
 
-        <a href="checkout.html" class="cart-btn" aria-label="Carrinho de encomendas">
-        <img src="assets/icones/carrinho-de-compras.png" alt="Carrinho" width="20" height="20">
+        <a href="checkout.html" class="cart-btn" aria-label="Lista de pedido">
+        <span class="icone icone-lista"></span>
         <span class="cart-badge" data-cart-count>0</span>
         </a>
 
-        <button class="header-btn" type="button" data-theme-toggle aria-label="Alternar tema" aria-pressed="false">🌙</button>
+        <button class="header-btn" type="button" data-theme-toggle aria-label="Alternar tema" aria-pressed="false"><span class="icone icone-tema"></span></button>
     </div>
         <nav class="nav" aria-label="Navegação principal">
             <a href="index.html" aria-current="page">Início</a>
@@ -62,75 +62,84 @@
             <a href="sobre.html">Sobre</a>
             <a href="contacto.html">Contacto</a>
             <a href="faq.html">FAQ</a>
-            <a href="blog.html">Blog</a>
             <a href="galeria.html">Galeria</a>
         </nav>
     </header>
 
-    <section class="hero-section">
-        <div class="hero-carousel">
-            <div class="slides">
-                <div class="slide active">
-                    <img src="assets/imagens/bolo-chocolate-1.webp" alt="Bolo de Chocolate">
-                    <div class="slide-content">
-                        <h1>Bolo de Chocolate</h1>
-                        <p>Uma explosão de sabor para qualquer ocasião.</p>
-                        <a href="produtos.html" class="btn">Ver Produtos</a>
+    <main>
+        <section class="hero-section">
+            <div class="hero-carousel">
+                <div class="slides">
+                    <div class="slide active">
+                        <img src="assets/imagens/bolo-chocolate-1.webp" alt="Bolo de Chocolate">
+                        <div class="slide-content">
+                            <h2>Bolo de Chocolate</h2>
+                            <p>Uma explosão de sabor para qualquer ocasião.</p>
+                            <a href="produtos.html" class="btn">Ver Produtos</a>
+                        </div>
+                    </div>
+
+                    <div class="slide">
+                        <img src="assets/imagens/bolo-chocolate-3.webp" alt="Bolo de Chocolate">
+                        <div class="slide-content">
+                            <h2>Doces especiais</h2>
+                            <p>Texturas, cores e sabores pensados para cada celebração.</p>
+                            <a href="produtos.html" class="btn">Ver Produtos</a>
+                        </div>
+                    </div>
+
+                    <div class="slide">
+                        <img src="assets/imagens/bolo-de-amendoim.webp" alt="Bolo de Amendoim">
+                        <div class="slide-content">
+                            <h2>Bolo de Amendoim</h2>
+                            <p>Tradicional, aromático e preparado com carinho para o seu dia.</p>
+                            <a href="produtos.html" class="btn">Ver Produtos</a>
+                        </div>
+                    </div>
+
+                    <div class="slide">
+                        <img src="assets/imagens/bolo-de-banana-1.webp" alt="Bolo de Banana">
+                        <div class="slide-content">
+                            <h2>Bolo de Banana</h2>
+                            <p>Um sabor caseiro que combina bem com qualquer momento.</p>
+                            <a href="produtos.html" class="btn">Ver Produtos</a>
+                        </div>
+                    </div>
+
+                    <div class="slide">
+                        <img src="assets/imagens/bolo-de-coco.webp" alt="Bolo de Coco">
+                        <div class="slide-content">
+                            <h2>Bolo de Coco</h2>
+                            <p>Delicioso, leve e perfeito para partilhar com quem ama.</p>
+                            <a href="produtos.html" class="btn">Ver Produtos</a>
+                        </div>
+                    </div>
+
+                    <div class="slide">
+                        <img src="assets/imagens/bolo-tematico-3.webp" alt="Bolo Temático">
+                        <div class="slide-content">
+                            <h2>Bolo Temático</h2>
+                            <p>Elegância e sabor numa única fatia, para ocasiões especiais.</p>
+                            <a href="produtos.html" class="btn">Ver Produtos</a>
+                        </div>
                     </div>
                 </div>
 
-                <div class="slide">
-                    <img src="assets/imagens/bolo-chocolate-3.webp" alt="Bolo de Chocolate">
-                    <div class="slide-content">
-                        <h1>Doces especiais</h1>
-                        <p>Texturas, cores e sabores pensados para cada celebração.</p>
-                        <a href="produtos.html" class="btn">Ver Produtos</a>
-                    </div>
-                </div>
+                <button class="prev" aria-label="Slide anterior">&#10094;</button>
+                <button class="next" aria-label="Próximo slide">&#10095;</button>
+            </div>
+        </section>
 
-                <div class="slide">
-                    <img src="assets/imagens/bolo-de-amendoim.webp" alt="Bolo de Amendoim">
-                    <div class="slide-content">
-                        <h1>Bolo de Amendoim</h1>
-                        <p>Tradicional, aromático e preparado com carinho para o seu dia.</p>
-                        <a href="produtos.html" class="btn">Ver Produtos</a>
-                    </div>
-                </div>
-
-                <div class="slide">
-                    <img src="assets/imagens/bolo-de-banana-1.webp" alt="Bolo de Banana">
-                    <div class="slide-content">
-                        <h1>Bolo de Banana</h1>
-                        <p>Um sabor caseiro que combina bem com qualquer momento.</p>
-                        <a href="produtos.html" class="btn">Ver Produtos</a>
-                    </div>
-                </div>
-
-                <div class="slide">
-                    <img src="assets/imagens/bolo-de-coco.webp" alt="Bolo de Coco">
-                    <div class="slide-content">
-                        <h1>Bolo de Coco</h1>
-                        <p>Delicioso, leve e perfeito para partilhar com quem ama.</p>
-                        <a href="produtos.html" class="btn">Ver Produtos</a>
-                    </div>
-                </div>
-
-                <div class="slide">
-                    <img src="assets/imagens/bolo-tematico-3.webp" alt="Bolo Temático">
-                    <div class="slide-content">
-                        <h1>Bolo Temático</h1>
-                        <p>Elegância e sabor numa única fatia, para ocasiões especiais.</p>
-                        <a href="produtos.html" class="btn">Ver Produtos</a>
-                    </div>
-                </div>
+        <section class="produtos" aria-labelledby="destaques-titulo">
+            <div class="section-heading">
+                <span class="mini-title">Mais pedidos</span>
+                <h2 id="destaques-titulo">Destaques da casa</h2>
+                <p>Opções preparadas para aniversários, pausas doces e encomendas especiais.</p>
             </div>
 
-            <button class="prev" aria-label="Slide anterior">&#10094;</button>
-            <button class="next" aria-label="Próximo slide">&#10095;</button>
-        </div>
-    </section>
+            <div class="produtos-grid" data-featured-products="bolo-premium,bolo-amendoim,bolo-coco"></div>
+        </section>
 
-    <main>
         <section class="hero">
             <div class="hero-overlay">
                 <div class="hero-content">
@@ -140,7 +149,7 @@
 
                     <div class="hero-actions">
                         <a href="produtos.html" class="btn btn-primary">Ver produtos</a>
-                        <a href="checkout.html" class="btn btn-outline">Fazer encomenda</a>
+                        <a href="https://wa.me/244926907474" target="_blank" rel="noopener" class="btn btn-outline">Falar no WhatsApp</a>
                     </div>
                 </div>
             </div>
@@ -161,16 +170,6 @@
             <div class="sobre-imagem">
                 <img src="assets/imagens/padaria.webp" alt="Interior acolhedor de padaria com produtos frescos" width="500" height="420" loading="lazy" decoding="async">
             </div>
-        </section>
-
-        <section class="produtos" aria-labelledby="destaques-titulo">
-            <div class="section-heading">
-                <span class="mini-title">Mais pedidos</span>
-                <h2 id="destaques-titulo">Destaques da casa</h2>
-                <p>Opções preparadas para aniversários, pausas doces e encomendas especiais.</p>
-            </div>
-
-            <div class="produtos-grid" data-featured-products="bolo-premium,bolo-amendoim,bolo-coco"></div>
         </section>
 
         <section class="depoimentos" aria-labelledby="depoimentos-titulo">
@@ -228,7 +227,6 @@
                 <a href="depoimentos.html">Depoimentos</a>
                 <a href="contacto.html">Contacto</a>
                 <a href="faq.html">FAQ</a>
-                <a href="blog.html">Blog</a>
                 <a href="galeria.html">Galeria</a>               
             </div>
 

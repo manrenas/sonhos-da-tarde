@@ -1,16 +1,17 @@
 export const CART_STORAGE_KEY = 'sonhos-cart';
 export const CART_UPDATED_EVENT = 'sonhos-cart-updated';
+const QUANTIDADE_MAXIMA = 999;
 
 function sanitizeItem(item) {
     const quantity = Number(item?.quantity);
 
-    if (!item?.id || !Number.isFinite(quantity) || quantity <= 0) {
+    if (!item?.id || !Number.isFinite(quantity) || quantity < 1) {
         return null;
     }
 
     return {
         id: String(item.id),
-        quantity: Math.floor(quantity)
+        quantity: Math.min(QUANTIDADE_MAXIMA, Math.floor(quantity))
     };
 }
 
@@ -91,4 +92,11 @@ export function updateCartCount() {
 export function iniciarCart() {
     updateCartCount();
     window.addEventListener(CART_UPDATED_EVENT, updateCartCount);
+
+    // A lista mudou noutro separador.
+    window.addEventListener('storage', ({ key }) => {
+        if (key === CART_STORAGE_KEY || key === null) {
+            window.dispatchEvent(new CustomEvent(CART_UPDATED_EVENT, { detail: readCart() }));
+        }
+    });
 }
