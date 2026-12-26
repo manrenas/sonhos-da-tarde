@@ -2,7 +2,7 @@
 
 Branch `menu-e-vidro`, 26 de dezembro de 2026. Objetivo: nada pisca, salta ou aparece errado ao abrir ou trocar de página.
 
-**Ver:** https://preview.sonhosdatarde.pages.dev (só pré-visualização). A versão final, o `main` e o GitHub Pages não foram tocados.
+**Ver:** https://sonhosdatarde.pages.dev. Publicado e juntado ao `main` depois de aprovado; o GitHub Pages continua ligado.
 
 ## Resultado
 
@@ -73,9 +73,14 @@ Também corrigido: texto da pesquisa apagado quando os produtos chegavam, toque 
 
 Nas medições finais apareceram mais dois, meus: a transição era cancelada em um terço das trocas, e o menu abria e fechava com um toque durante a transição (14 falhas em 45). Agora: 245 trocas seguidas pelo menu, 0 falhas.
 
+## Depois do relatório
+
+- **Sobre:** o título deixou de ficar por cima da cara da Iracema. O topo tem o fundo e a altura das outras páginas. `iracema_mestre_lado.webp` ficou sem uso; não a apaguei.
+- **Lupa com o telemóvel deitado** e **armazenamento cheio**: verificados e com teste próprio.
+
 ## Testes
 
-- `npm test`: 48 de 48. Os novos cobrem contador, saltos, rede má, voltar atrás, dois separadores, armazenamento bloqueado e toques durante a troca, em 12 páginas e 3 larguras (375 claro, 768 escuro, 1366 claro).
+- `npm test`: 50 de 50. Os novos cobrem contador, saltos, rede má, voltar atrás, dois separadores, armazenamento bloqueado e toques durante a troca, em 12 páginas e 3 larguras (375 claro, 768 escuro, 1366 claro).
 - Navegação como cliente na pré-visualização: 3 larguras, lista vazia (claro) e cheia (escuro), rede normal e lenta. Contador sempre certo.
 - Pesquisa, lista e mensagem do WhatsApp a 360 e 1366 px: tudo certo.
 - Contraste nas 3 larguras e 2 temas: 0 falhas.
@@ -84,8 +89,7 @@ Nas medições finais apareceram mais dois, meus: a transição era cancelada em
 
 **Precisa de si**
 
-- Ver a pré-visualização num telemóvel. Só testei em Chrome; em Safari e Firefox não.
-- Autorizar a publicação final. **A imagem de partilha só abre no endereço definitivo depois disso**; hoje dá 404 lá. Na pré-visualização abre e é igual à original.
+- Ver o site num telemóvel. Só testei em Chrome; em Safari e Firefox não.
 
 **Ao juntar com `fase-3-painel`**
 

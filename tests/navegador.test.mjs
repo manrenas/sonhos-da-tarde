@@ -321,3 +321,56 @@ test('telemóvel: o botão do menu, tocado durante a transição, abre o menu e 
         assert.equal(await aba.avaliar('document.querySelector(".nav").classList.contains("is-open")'), true, pagina);
     }
 }));
+
+test('lupa com o telemóvel deitado: o painel cabe no ecrã e chega-se ao último resultado', { skip }, () => comAba({ largura: 800, altura: 375 }, async (aba) => {
+    await aba.ir('');
+    await aba.tocar('[data-search-toggle]');
+    await aba.cdp('Input.insertText', { text: 'bolo' });
+    assert.ok(await aba.ate('document.querySelectorAll(".search-suggestion").length > 3'));
+    await esperar(400);
+    const { fundo, ultimo } = await aba.avaliar(`(() => {
+        const painel = document.querySelector('.search-panel');
+        const fundo = painel.getBoundingClientRect().bottom;
+        const ultimo = [...painel.querySelectorAll('.search-suggestion')].at(-1);
+        ultimo.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        const { left, width, top, height, bottom } = ultimo.getBoundingClientRect();
+        return { fundo, ultimo: bottom <= innerHeight && ultimo.contains(document.elementFromPoint(left + width / 2, top + height / 2)) };
+    })()`);
+    assert.ok(fundo <= 375, `o painel acaba a ${fundo}`);
+    assert.equal(ultimo, true);
+
+    // Com as setas, a opção escolhida fica sempre à vista.
+    const quantas = await aba.avaliar('document.querySelector(".search-panel").scrollTop = 0; document.querySelectorAll(".search-suggestion").length');
+    for (let i = 0; i < quantas; i += 1) {
+        await aba.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 });
+    }
+    assert.ok(await aba.avaliar(`(() => {
+        const painel = document.querySelector('.search-panel').getBoundingClientRect();
+        const opcao = [...document.querySelectorAll('.search-suggestion')].at(-1);
+        return opcao.getAttribute('aria-selected') === 'true' && opcao.getBoundingClientRect().bottom <= painel.bottom + 1;
+    })()`));
+}));
+
+test('armazenamento cheio: a lista avisa e mostra o que está mesmo guardado', { skip }, () => comAba({ lista: LISTA }, async (aba) => {
+    const encher = `Storage.prototype.setItem = () => { throw new DOMException('cheio', 'QuotaExceededError'); }`;
+    await aba.ir('checkout');
+    assert.ok(await aba.ate('document.querySelector("#lista-enviar").getAttribute("href")'));
+    const ligacao = await aba.avaliar('document.querySelector("#lista-enviar").href');
+    assert.equal(await aba.avaliar('document.querySelector("#lista-bloqueada").offsetHeight'), 0);
+    await aba.avaliar(encher);
+    await aba.tocar('input[data-id="bolo-coco"]');
+    await aba.avaliar('document.activeElement.select()');
+    await aba.cdp('Input.insertText', { text: '7' });
+    await aba.avaliar('document.activeElement.blur()');
+    assert.equal(await aba.avaliar('document.querySelector(\'input[data-id="bolo-coco"]\').value'), '2');
+    assert.ok(await aba.avaliar('document.querySelector("#lista-bloqueada").offsetHeight > 0'));
+    assert.equal(await aba.avaliar('document.querySelector("#lista-enviar").href'), ligacao);
+    assert.equal(await aba.avaliar(lerContador), '3');
+
+    await aba.ir('produtos');
+    assert.ok(await aba.ate('document.querySelector("[data-add-cart]")'));
+    await aba.avaliar(encher);
+    await aba.tocar('[data-add-cart]');
+    assert.match(await aba.avaliar('document.querySelector("[data-add-cart]").textContent'), /bloqueada/);
+    assert.equal(await aba.avaliar(lerContador), '3');
+}));
