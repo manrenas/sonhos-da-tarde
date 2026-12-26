@@ -49,7 +49,7 @@
     "imagem": "assets/imagens/bolo-de-coco.webp",
     "alt": "Bolo de coco com cobertura de coco ralado",
     "etiqueta": "Encomenda",
-    "destaque": true,
+    "destaque": false,
     "disponivel": true,
     "palavras": [
       "bolo",
@@ -537,7 +537,7 @@
     "aPartirDe": false,
     "imagem": "assets/imagens/produtos/0deecaf3eca550a5bc9f709e.webp",
     "etiqueta": "Deliciosa",
-    "destaque": false,
+    "destaque": true,
     "disponivel": true,
     "palavras": [
       "tarte",
@@ -554,7 +554,7 @@
     "unidade": "12",
     "imagem": "assets/imagens/produtos/bb0a0d56223bd825b7765e4e.webp",
     "etiqueta": "Popular",
-    "destaque": false,
+    "destaque": true,
     "disponivel": true,
     "palavras": [
       "doces",
@@ -571,7 +571,7 @@
     "aPartirDe": false,
     "imagem": "assets/imagens/produtos/b22feaefa765678eb142b6c0.webp",
     "etiqueta": "Encomenda",
-    "destaque": false,
+    "destaque": true,
     "disponivel": true,
     "palavras": [
       "bolo",
