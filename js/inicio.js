@@ -76,46 +76,60 @@
         }
     }
 
-    // Durante a transição entre páginas, o navegador tapa a página com a animação e os toques perdiam-se:
-    // a transição acaba logo e o toque segue para o que está nesse sítio.
-    window.addEventListener('pagereveal', function (evento) {
-        var transicao = evento.viewTransition;
-        var tocou = false;
+    // Mesmo antes de a página aparecer e durante a transição, o navegador não entrega os toques a nenhum botão.
+    // Os do cabeçalho, igual em todas as páginas, guardam-se e seguem assim que ele deixa. Os outros não:
+    // o cliente ainda podia estar a ver a página anterior.
+    var tapada = 'onpagereveal' in window;
+    var transicao = null;
+    var acabou = null;
+    var toque = null;
 
-        if (!transicao) {
-            return;
+    function entregar() {
+        var clique = toque;
+        var alvo = clique && document.elementFromPoint(clique.clientX, clique.clientY);
+        toque = null;
+
+        if (alvo && alvo.closest('.header')) {
+            alvo.dispatchEvent(new MouseEvent('click', {
+                bubbles: true, cancelable: true, view: window, clientX: clique.clientX, clientY: clique.clientY,
+                ctrlKey: clique.ctrlKey, metaKey: clique.metaKey, shiftKey: clique.shiftKey
+            }));
         }
+    }
 
-        function tocar() {
-            tocou = true;
+    window.addEventListener('pointerdown', function () {
+        if (tapada && transicao) {
             transicao.skipTransition();
         }
+    }, true);
 
-        function entregar(clique) {
-            if (!tocou || clique.target !== raiz) {
-                return;
+    window.addEventListener('click', function (clique) {
+        if (tapada && clique.isTrusted && clique.target === raiz) {
+            clique.stopImmediatePropagation(); // senão contava como um toque fora do menu e fechava-o
+            toque = clique;
+
+            if (acabou) {
+                acabou.then(entregar);
             }
+        }
+    }, true);
 
-            tocou = false;
-            transicao.finished.then(function () {
-                var alvo = document.elementFromPoint(clique.clientX, clique.clientY);
+    window.addEventListener('pagereveal', function (evento) {
+        transicao = evento.viewTransition;
+        acabou = transicao ? transicao.finished.catch(function () {}) : new Promise(requestAnimationFrame);
 
-                if (alvo) {
-                    alvo.dispatchEvent(new MouseEvent('click', {
-                        bubbles: true, cancelable: true, view: window, clientX: clique.clientX, clientY: clique.clientY,
-                        ctrlKey: clique.ctrlKey, metaKey: clique.metaKey, shiftKey: clique.shiftKey
-                    }));
-                }
-            });
+        if (transicao) {
+            transicao.ready.catch(function () {}); // cancelada pelo navegador: a troca é a normal
+
+            if (toque) {
+                transicao.skipTransition();
+            }
         }
 
-        // Cancelada pelo navegador (rede muito lenta): a troca é a normal.
-        transicao.ready.catch(function () {});
-        window.addEventListener('pointerdown', tocar, true);
-        window.addEventListener('click', entregar, true);
-        transicao.finished.finally(function () {
-            window.removeEventListener('pointerdown', tocar, true);
-            setTimeout(function () { window.removeEventListener('click', entregar, true); }, 1000);
+        acabou.then(function () {
+            transicao = null;
+            entregar();
+            setTimeout(function () { tapada = false; }, 500); // o dedo pode ainda não ter levantado
         });
     });
 

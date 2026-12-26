@@ -305,3 +305,19 @@ test('um toque durante a transição não se perde', { skip }, () => comAba({
         assert.ok(await aba.ate(`location.pathname === '/${para}' && document.readyState === 'complete'`), para);
     }
 }));
+
+test('telemóvel: o botão do menu, tocado durante a transição, abre o menu e ele fica aberto', { skip }, () => comAba({
+    antes: `addEventListener('pagereveal', ({ viewTransition }) => viewTransition?.ready.then(() => {
+        document.getAnimations().forEach((animacao) => { animacao.playbackRate = 0.05; });
+        window.aTrocar = true;
+    }));`
+}, async (aba) => {
+    await aba.ir('politica');
+    for (const pagina of ['sobre', 'faq', 'termos']) {
+        await aba.avaliar(`location.href = '${pagina}'`);
+        assert.ok(await aba.ate(`location.pathname === '/${pagina}' && window.aTrocar && document.readyState === 'complete'`), pagina);
+        await aba.tocar('.menu-toggle');
+        await esperar(300);
+        assert.equal(await aba.avaliar('document.querySelector(".nav").classList.contains("is-open")'), true, pagina);
+    }
+}));
