@@ -1,6 +1,7 @@
 // Abre o site num Chrome a sério, como fica publicado (_site), com a rede lenta.
 // Sem Chrome instalado, estes testes são saltados.
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
 import test, { after, before, describe } from 'node:test';
 import { abrirChrome, esperar, procurarChrome } from './apoio/chrome.mjs';
 import { abrirSite } from './apoio/site.mjs';
@@ -369,3 +370,68 @@ test('armazenamento cheio: a lista avisa e mostra o que está mesmo guardado', {
     assert.match(await aba.avaliar('document.querySelector("[data-add-cart]").textContent'), /bloqueada/);
     assert.equal(await aba.avaliar(lerContador), '3');
 }));
+
+test('topos: linha dourada à mesma altura, desenho longe do texto, nada fora do ecrã e h2 abaixo do h1', { skip }, () => emParalelo([360, 390, 768, 1100, 1366, 1920], (largura) => comAba({ largura }, async (aba) => {
+    const alturas = {};
+    for (const pagina of PAGINAS.filter(Boolean)) {
+        await aba.ir(pagina === '404' ? 'nao-existe' : pagina);
+        const { linhas, altura, distancia, sobra, escondido, h1, h2 } = await aba.avaliar(`(() => {
+            const topo = document.querySelector('.page-hero');
+            const texto = ['.mini-title', 'h1', 'p'].map((seletor) => {
+                const intervalo = document.createRange();
+                intervalo.selectNodeContents(topo.querySelector(seletor));
+                return [...intervalo.getClientRects()];
+            });
+            const contar = (partes) => new Set(partes.map(({ top }) => Math.round(top))).size;
+            const desenho = [...topo.querySelectorAll('.balcao :is(path, rect, circle)')].map((forma) => forma.getBoundingClientRect());
+            return {
+                linhas: texto.map(contar).join('+'),
+                altura: topo.getBoundingClientRect().bottom,
+                distancia: Math.min(...desenho.flatMap((a) => texto.flat().map((b) => Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom)))),
+                sobra: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                escondido: topo.querySelector('.balcao').getAttribute('aria-hidden'),
+                h1: parseFloat(getComputedStyle(topo.querySelector('h1')).fontSize),
+                h2: Math.max(0, ...[...document.querySelectorAll('main h2')].map((titulo) => parseFloat(getComputedStyle(titulo).fontSize)))
+            };
+        })()`);
+        const chave = largura >= 1100 ? 'todas' : linhas;
+        alturas[chave] ??= altura;
+        assert.ok(Math.abs(altura - alturas[chave]) < 0.1, `${pagina} a ${largura}: linha a ${altura}, nas outras a ${alturas[chave]}`);
+        assert.ok(distancia >= 16, `${pagina} a ${largura}: desenho a ${distancia} px do texto`);
+        assert.ok(sobra <= 0, `${pagina} a ${largura}: deslocamento horizontal`);
+        assert.equal(escondido, 'true');
+        assert.ok(h2 <= 38.4 && h2 <= h1 * 0.86, `${pagina} a ${largura}: h2 de ${h2} px para um h1 de ${h1} px`);
+    }
+})));
+
+// A ligação pode parar a meio do HTML: a página só aparece com o conteúdo completo, até ao rodapé.
+test('se o HTML chegar cortado a meio, nada desliza', { skip }, async () => {
+    const servidor = createServer(async (pedido, resposta) => {
+        const { pathname, searchParams } = new URL(pedido.url, 'http://local');
+        const original = await fetch(new URL(pathname, base));
+        resposta.writeHead(original.status, { 'content-type': original.headers.get('content-type') });
+        const corte = searchParams.get('corte');
+        if (!corte) return resposta.end(Buffer.from(await original.arrayBuffer()));
+        const html = await original.text();
+        if (!html.includes(corte, html.indexOf('<main'))) return resposta.end(html);
+        const onde = html.indexOf(corte, html.indexOf('<main')) + corte.length;
+        resposta.write(html.slice(0, onde));
+        await esperar(300);
+        return resposta.end(html.slice(onde));
+    });
+    await new Promise((resolve) => { servidor.listen(0, resolve); });
+    try {
+        await emParalelo([375, 768, 1366], (largura) => comAba({ largura, base: `http://localhost:${servidor.address().port}/` }, async (aba) => {
+            for (const pagina of ['', 'sobre', 'politica', 'nao-existe']) {
+                for (const corte of ['</h1>', '</svg>', '</section>', '</h2>']) {
+                    await aba.ir(`${pagina}?corte=${encodeURIComponent(corte)}`);
+                    await esperar(150);
+                    assert.equal(await aba.avaliar('vigia.salto'), 0, `${pagina} a ${largura}, cortada em ${corte}`);
+                }
+            }
+        }));
+    } finally {
+        servidor.closeAllConnections();
+        servidor.close();
+    }
+});

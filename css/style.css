@@ -155,6 +155,7 @@
 }
 
 html{
+    scrollbar-gutter:stable; /* no computador, a página não se desloca quando a barra de scroll aparece ou desaparece */
     -webkit-tap-highlight-color:transparent; /* em vez disso, há o estado "pressionado" */
 }
 
@@ -570,7 +571,6 @@ textarea:focus-visible{
 
     .menu-aberto{
         overflow:hidden;
-        scrollbar-gutter:stable; /* a página não se desloca ao perder a barra de scroll */
     }
 }
 
@@ -769,6 +769,12 @@ textarea:focus-visible{
     color:var(--texto);
 }
 
+/* Nas páginas com topo, os títulos das secções ficam sempre abaixo do título da página */
+.page-hero ~ * h2,
+.page-hero ~ * .section-heading h2{
+    font-size:clamp(1.35rem, 0.9rem + 1.75vw, 2.4rem);
+}
+
 .section-heading p,
 .sobre-texto p,
 .contacto p,
@@ -782,18 +788,6 @@ textarea:focus-visible{
 .section-heading h2 + p,
 .sobre-texto h2 + p,
 .contacto-info h2 + p,
-.page-section > h1 + p{
-    margin-top:18px;
-}
-
-.page-section > h1{
-    line-height:1.25;
-}
-
-.page-section > p + .btn{
-    margin-top:26px;
-}
-
 /* Conteúdo das páginas simples: FAQ, Galeria, Blog, Política e Termos */
 .page-section{
     padding:72px 0 88px;
@@ -982,22 +976,28 @@ textarea:focus-visible{
     color:rgba(255,255,255,0.9);
 }
 
+/* Balcão: a linha dourada fica no mesmo sítio em todas as páginas; mudam só os objetos em cima dela. */
 .page-hero{
-    min-height:340px;
+    position:relative;
     display:flex;
     flex-direction:column;
     align-items:center;
     justify-content:center;
-    padding:70px 20px;
+    padding:44px 20px 0;
+    overflow:hidden;
+    border-bottom:3px solid var(--dourado);
     text-align:center;
     color:var(--texto-sobre-escuro);
-    background:linear-gradient(135deg, rgba(26,26,26,0.94), rgba(65,45,28,0.92));
+    background:
+        radial-gradient(70% 90% at 50% 100%, rgba(212,164,55,0.16), transparent 70%),
+        linear-gradient(135deg, #241a16, #4a2f1d);
 }
 
 .page-hero h1{
     max-width:900px;
     font-size:clamp(2.25rem, 6vw, 4.4rem);
     line-height:1.08;
+    text-wrap:balance;
 }
 
 .page-hero p{
@@ -1005,6 +1005,73 @@ textarea:focus-visible{
     margin-top:16px;
     color:rgba(255,255,255,0.82);
     font-size:1.08rem;
+    text-wrap:balance;
+}
+
+.balcao{
+    display:flex;
+    justify-content:center;
+    align-items:flex-end;
+    gap:18px;
+    width:min(620px,100%);
+    margin-top:30px;
+}
+
+.balcao svg{
+    display:block;
+    flex:0 1 300px;
+    min-width:0;
+    height:auto;
+    margin-bottom:-1px;
+    overflow:visible;
+}
+
+.balcao path,
+.balcao circle,
+.balcao rect{
+    stroke:var(--dourado);
+    stroke-width:2.6;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
+
+.balcao .t{ fill:none; }
+.balcao .f{ opacity:.55; }
+.balcao .e{ fill:#2a1c16; }
+.balcao .k{ fill:#7a4526; }
+.balcao .c{ fill:#f6e6d3; }
+.balcao .d{ fill:var(--dourado); stroke:#7a4a12; stroke-width:1.6; }
+.balcao .r{ fill:none; stroke:#7a4526; stroke-width:2.2; }
+.balcao .w{ stroke-width:4; }
+.balcao .v{ fill:none; stroke:var(--dourado-sobre-escuro); stroke-width:12; }
+.balcao .v2{ fill:none; stroke-width:9; }
+
+@media(min-width:1100px){
+    .page-hero{
+        min-height:350px;
+        padding:56px 20px;
+    }
+
+    .page-hero h1{
+        max-width:min(760px, 54vw);
+        font-size:clamp(2.6rem, 3.8vw, 3.35rem);
+    }
+
+    .page-hero p{
+        max-width:min(620px, 48vw);
+    }
+
+    .balcao{
+        position:absolute;
+        inset:auto 0 0;
+        width:min(1600px, calc(100% - 48px));
+        margin:0 auto;
+        justify-content:space-between;
+    }
+
+    .balcao svg{
+        flex:0 0 clamp(250px, 21vw, 370px);
+    }
 }
 
 .produtos-page{
@@ -1044,7 +1111,7 @@ textarea:focus-visible{
 }
 
 .categoria-cabecalho h2{
-    font-size:clamp(1.6rem, 3vw, 2.45rem);
+    font-size:clamp(1.25rem, 2.2vw, 1.9rem);
     line-height:1.2;
 }
 
@@ -1112,7 +1179,7 @@ textarea:focus-visible{
 
     .contacto-info h2,
     .contacto-whatsapp h2 {
-        font-size: 1.45rem;
+        font-size: 1.35rem;
     }
 
     .contacto-info p {
@@ -1631,10 +1698,6 @@ textarea:focus-visible{
     .produto-card img,
     .provisorio-foto{
         height:252px;
-    }
-
-    .page-hero{
-        min-height:300px;
     }
 
     .categoria-cabecalho{
@@ -2433,6 +2496,7 @@ textarea:focus-visible{
 
 .lista-cartao h2{
     margin-bottom:18px;
+    font-size:clamp(1.3rem, 1.1rem + 0.8vw, 1.5rem);
     line-height:1.25;
 }
 
@@ -2577,8 +2641,6 @@ textarea:focus-visible{
     }
 
     .page-hero h1,
-    .trajetoria-texto h2,
-    .trajetoria-final h2,
     .section-heading h2{
         font-size:clamp(1.6rem, 6vw, 2.15rem);
     }
