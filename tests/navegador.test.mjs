@@ -313,9 +313,13 @@ test('telemóvel: o botão do menu, tocado durante a transição, abre o menu e 
     }));`
 }, async (aba) => {
     await aba.ir('politica');
+    // Sem a primeira página desenhada, o navegador não tem o que animar e faz a troca normal.
+    assert.ok(await aba.ate('performance.getEntriesByType("paint").length'));
+    await esperar(100);
     for (const pagina of ['sobre', 'faq', 'termos']) {
         await aba.avaliar(`location.href = '${pagina}'`);
-        assert.ok(await aba.ate(`location.pathname === '/${pagina}' && window.aTrocar && document.readyState === 'complete'`), pagina);
+        assert.ok(await aba.ate(`location.pathname === '/${pagina}' && window.aTrocar && document.readyState === 'complete'`),
+            `${pagina}: ${JSON.stringify(await aba.avaliar('[location.pathname, window.aTrocar, document.readyState]'))}`);
         await aba.tocar('.menu-toggle');
         await esperar(300);
         assert.equal(await aba.avaliar('document.querySelector(".nav").classList.contains("is-open")'), true, pagina);
@@ -374,3 +378,33 @@ test('armazenamento cheio: a lista avisa e mostra o que está mesmo guardado', {
     assert.match(await aba.avaliar('document.querySelector("[data-add-cart]").textContent'), /bloqueada/);
     assert.equal(await aba.avaliar(lerContador), '3');
 }));
+
+test('topos: linha dourada à mesma altura, desenho longe do texto e nada fora do ecrã', { skip }, () => emParalelo([360, 390, 768, 1100, 1366, 1920], (largura) => comAba({ largura }, async (aba) => {
+    const alturas = {};
+    for (const pagina of PAGINAS.filter(Boolean)) {
+        await aba.ir(pagina === '404' ? 'nao-existe' : pagina);
+        const { linhas, altura, distancia, sobra, escondido } = await aba.avaliar(`(() => {
+            const topo = document.querySelector('.page-hero');
+            const texto = ['.mini-title', 'h1', 'p'].map((seletor) => {
+                const intervalo = document.createRange();
+                intervalo.selectNodeContents(topo.querySelector(seletor));
+                return [...intervalo.getClientRects()];
+            });
+            const contar = (partes) => new Set(partes.map(({ top }) => Math.round(top))).size;
+            const desenho = [...topo.querySelectorAll('.balcao :is(path, rect, circle)')].map((forma) => forma.getBoundingClientRect());
+            return {
+                linhas: texto.map(contar).join('+'),
+                altura: topo.getBoundingClientRect().bottom,
+                distancia: Math.min(...desenho.flatMap((a) => texto.flat().map((b) => Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom)))),
+                sobra: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                escondido: topo.querySelector('.balcao').getAttribute('aria-hidden')
+            };
+        })()`);
+        const chave = largura >= 1100 ? 'todas' : linhas;
+        alturas[chave] ??= altura;
+        assert.ok(Math.abs(altura - alturas[chave]) < 0.1, `${pagina} a ${largura}: linha a ${altura}, nas outras a ${alturas[chave]}`);
+        assert.ok(distancia >= 16, `${pagina} a ${largura}: desenho a ${distancia} px do texto`);
+        assert.ok(sobra <= 0, `${pagina} a ${largura}: deslocamento horizontal`);
+        assert.equal(escondido, 'true');
+    }
+})));
