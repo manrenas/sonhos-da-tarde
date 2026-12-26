@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
     <meta charset="UTF-8">
-    <link rel="expect" href="#conteudo" blocking="render"> <!-- antes do <base>, que mudaria o endereço -->
+    <link rel="expect" href="#rodape" blocking="render"> <!-- antes do <base>, que mudaria o endereço -->
     <base href="/"> <!-- a 404 aparece em qualquer endereço, mesmo dentro de pastas -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
@@ -90,7 +90,7 @@
         </div>
     </main>
 
-    <footer class="footer">
+    <footer id="rodape" class="footer">
         <div class="footer-bottom">
             <p>&copy; 2026 Sonhos da Tarde | Todos os direitos reservados</p>
             <p class="footer-legal"><a href="politica">Política de Privacidade</a> | <a href="termos">Termos e Condições</a></p>

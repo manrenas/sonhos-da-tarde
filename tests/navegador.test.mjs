@@ -5,6 +5,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { createServer } from 'node:http';
 import test, { after, before, describe } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { abrirChrome, esperar, procurarChrome } from './apoio/chrome.mjs';
@@ -408,3 +409,35 @@ test('topos: linha dourada à mesma altura, desenho longe do texto e nada fora d
         assert.equal(escondido, 'true');
     }
 })));
+
+// A ligação pode parar a meio do HTML: a página só aparece com o conteúdo completo, até ao rodapé.
+test('se o HTML chegar cortado a meio, nada desliza', { skip }, async () => {
+    const servidor = createServer(async (pedido, resposta) => {
+        const { pathname, searchParams } = new URL(pedido.url, 'http://local');
+        const original = await fetch(new URL(pathname, base));
+        resposta.writeHead(original.status, { 'content-type': original.headers.get('content-type') });
+        const corte = searchParams.get('corte');
+        if (!corte) return resposta.end(Buffer.from(await original.arrayBuffer()));
+        const html = await original.text();
+        if (!html.includes(corte, html.indexOf('<main'))) return resposta.end(html);
+        const onde = html.indexOf(corte, html.indexOf('<main')) + corte.length;
+        resposta.write(html.slice(0, onde));
+        await esperar(300);
+        return resposta.end(html.slice(onde));
+    });
+    await new Promise((resolve) => { servidor.listen(0, resolve); });
+    try {
+        await emParalelo([375, 768, 1366], (largura) => comAba({ largura, base: `http://localhost:${servidor.address().port}/` }, async (aba) => {
+            for (const pagina of ['', 'sobre', 'politica', 'nao-existe']) {
+                for (const corte of ['</h1>', '</svg>', '</section>', '</h2>']) {
+                    await aba.ir(`${pagina}?corte=${encodeURIComponent(corte)}`);
+                    await esperar(150);
+                    assert.equal(await aba.avaliar('vigia.salto'), 0, `${pagina} a ${largura}, cortada em ${corte}`);
+                }
+            }
+        }));
+    } finally {
+        servidor.closeAllConnections();
+        servidor.close();
+    }
+});
