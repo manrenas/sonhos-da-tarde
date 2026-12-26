@@ -304,9 +304,13 @@ test('telemóvel: o botão do menu, tocado durante a transição, abre o menu e 
     }));`
 }, async (aba) => {
     await aba.ir('politica');
+    // Sem a primeira página desenhada, o navegador não tem o que animar e faz a troca normal.
+    assert.ok(await aba.ate('performance.getEntriesByType("paint").length'));
+    await esperar(100);
     for (const pagina of ['sobre', 'faq', 'termos']) {
         await aba.avaliar(`location.href = '${pagina}'`);
-        assert.ok(await aba.ate(`location.pathname === '/${pagina}' && window.aTrocar && document.readyState === 'complete'`), pagina);
+        assert.ok(await aba.ate(`location.pathname === '/${pagina}' && window.aTrocar && document.readyState === 'complete'`),
+            `${pagina}: ${JSON.stringify(await aba.avaliar('[location.pathname, window.aTrocar, document.readyState]'))}`);
         await aba.tocar('.menu-toggle');
         await esperar(300);
         assert.equal(await aba.avaliar('document.querySelector(".nav").classList.contains("is-open")'), true, pagina);
