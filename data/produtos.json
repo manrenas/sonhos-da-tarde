@@ -49,7 +49,7 @@
     "imagem": "assets/imagens/bolo-de-coco.webp",
     "alt": "Bolo de coco com cobertura de coco ralado",
     "etiqueta": "Encomenda",
-    "destaque": false,
+    "destaque": true,
     "disponivel": true,
     "palavras": [
       "bolo",
@@ -106,7 +106,7 @@
     "imagem": "assets/imagens/bolo-chocolate-2.webp",
     "alt": "Bolo de chocolate",
     "etiqueta": "Encomenda",
-    "destaque": true,
+    "destaque": false,
     "disponivel": true,
     "palavras": [
       "bolo",
@@ -529,15 +529,14 @@
     ]
   },
   {
-    "id": "tarte-de-coco",
     "nome": "Tarte de Coco",
     "categoria": "Tortas e Tarteletes",
     "descricao": "Base crocante e dourada recheada com um creme rico, húmido e aveludado de coco ralado, equilibrado na doçura e finalizado com um ligeiro toque tostado.",
     "preco": 15000,
     "aPartirDe": false,
-    "imagem": "assets/imagens/produtos/0deecaf3eca550a5bc9f709e.webp",
+    "imagem": "assets/imagens/produtos/0deecaf3eca550a5bc9f709e.jpg",
     "etiqueta": "Deliciosa",
-    "destaque": true,
+    "destaque": false,
     "disponivel": true,
     "palavras": [
       "tarte",
@@ -545,16 +544,15 @@
     ]
   },
   {
-    "id": "mini-pudins",
     "nome": "Mini pudins",
     "categoria": "Bolos e Doces",
     "descricao": "Mini pudins artesanais de textura cremosa e aveludada, envolvidos numa calda brilhante de caramelo dourado no ponto certo. Apresentados em doses individuais, ideais para servir em festas ou eventos.",
     "preco": 12000,
     "aPartirDe": false,
     "unidade": "12",
-    "imagem": "assets/imagens/produtos/bb0a0d56223bd825b7765e4e.webp",
+    "imagem": "assets/imagens/produtos/bb0a0d56223bd825b7765e4e.jpeg",
     "etiqueta": "Popular",
-    "destaque": true,
+    "destaque": false,
     "disponivel": true,
     "palavras": [
       "doces",
@@ -563,15 +561,14 @@
     ]
   },
   {
-    "id": "bolo-de-frutas",
-    "nome": "Bolo de frutas",
+    "nome": "Bolo de frutas premium",
     "categoria": "Bolos e Doces",
     "descricao": "Bolo artesanal de frutas frescas com cobertura cremosa, toque dourado e calda de chocolate. Leve, equilibrado e ideal para qualquer celebração.",
     "preco": 40000,
     "aPartirDe": false,
-    "imagem": "assets/imagens/produtos/b22feaefa765678eb142b6c0.webp",
+    "imagem": "assets/imagens/produtos/b22feaefa765678eb142b6c0.jpeg",
     "etiqueta": "Encomenda",
-    "destaque": true,
+    "destaque": false,
     "disponivel": true,
     "palavras": [
       "bolo",
