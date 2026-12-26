@@ -76,6 +76,47 @@
         }
     }
 
+    // Durante a transição entre páginas, o navegador tapa a página com a animação e os toques perdiam-se:
+    // a transição acaba logo e o toque segue para o que está nesse sítio.
+    window.addEventListener('pagereveal', function (evento) {
+        var transicao = evento.viewTransition;
+        var tocou = false;
+
+        if (!transicao) {
+            return;
+        }
+
+        function tocar() {
+            tocou = true;
+            transicao.skipTransition();
+        }
+
+        function entregar(clique) {
+            if (!tocou || clique.target !== raiz) {
+                return;
+            }
+
+            tocou = false;
+            transicao.finished.then(function () {
+                var alvo = document.elementFromPoint(clique.clientX, clique.clientY);
+
+                if (alvo) {
+                    alvo.dispatchEvent(new MouseEvent('click', {
+                        bubbles: true, cancelable: true, view: window, clientX: clique.clientX, clientY: clique.clientY,
+                        ctrlKey: clique.ctrlKey, metaKey: clique.metaKey, shiftKey: clique.shiftKey
+                    }));
+                }
+            });
+        }
+
+        window.addEventListener('pointerdown', tocar, true);
+        window.addEventListener('click', entregar, true);
+        transicao.finished.finally(function () {
+            window.removeEventListener('pointerdown', tocar, true);
+            setTimeout(function () { window.removeEventListener('click', entregar, true); }, 1000);
+        });
+    });
+
     var relogio = setTimeout(falhou, 12000);
 
     window.addEventListener('error', function (evento) {

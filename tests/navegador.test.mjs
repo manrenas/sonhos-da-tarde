@@ -274,3 +274,34 @@ test('produtos que já não existem não contam', { skip }, () => comAba({ antes
     await aba.ir('sobre');
     assert.equal(await aba.avaliar(lerContador), '1');
 }));
+
+test('a troca de página tem sempre transição, e nenhuma com "reduzir movimento"', { skip }, async () => {
+    for (const reduzir of [false, true]) {
+        await comAba({ largura: 1366, reduzir, rede: '4g', cpu: 2, antes: "addEventListener('pagereveal', (evento) => { window.transicao = Boolean(evento.viewTransition); });" }, async (aba) => {
+            await aba.ir('politica');
+            for (const pagina of ['sobre', 'faq', 'galeria', 'faq', 'sobre']) {
+                await aba.tocar(`.nav a[href="${pagina}"]`);
+                assert.ok(await aba.ate(`location.pathname === '/${pagina}' && window.transicao !== undefined && document.querySelector('footer')`, 15000), pagina);
+                assert.equal(await aba.avaliar('window.transicao'), !reduzir, pagina);
+            }
+            assert.deepEqual(aba.erros, []);
+        });
+    }
+});
+
+test('um toque durante a transição não se perde', { skip }, () => comAba({
+    largura: 1366,
+    antes: `addEventListener('pagereveal', ({ viewTransition }) => viewTransition?.ready.then(() => {
+        document.getAnimations().forEach((animacao) => { animacao.playbackRate = 0.05; });
+        window.aTrocar = true;
+    }));`
+}, async (aba) => {
+    await aba.ir('');
+    for (const [de, para] of [['sobre', 'faq'], ['sobre', 'galeria'], ['faq', 'produtos']]) {
+        await aba.avaliar(`document.querySelector('.nav a[href="${de}"]').click()`);
+        assert.ok(await aba.ate(`location.pathname === '/${de}' && window.aTrocar && document.querySelector('.nav a')`), de);
+        assert.equal(await aba.avaliar('document.elementFromPoint(683, 40) === document.documentElement'), true, 'a animação tapa a página');
+        await aba.tocar(`.nav a[href="${para}"]`);
+        assert.ok(await aba.ate(`location.pathname === '/${para}' && document.readyState === 'complete'`), para);
+    }
+}));
