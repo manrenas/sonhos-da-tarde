@@ -1,7 +1,7 @@
 // Junta em _site só o que é público, já preparado para abrir depressa:
 // - os módulos de js/ ficam num só ficheiro, e js/inicio.js vai dentro das páginas;
 // - os cartões provisórios são feitos com os produtos, para terem a altura certa;
-// - a folha de estilos vai dentro de cada página: com 3G, o Início aparece 0,8 s mais cedo;
+// - a folha de estilos, com as letras, vai dentro de cada página: com 3G, o Início aparece 0,8 s mais cedo;
 // - os logótipos do cabeçalho vão dentro do CSS;
 // - imagens e letras levam "?v=" com o resumo do conteúdo. Ficam guardadas um ano no navegador
 //   (ver _headers) e uma foto trocada com o mesmo nome tem outro "?v=", por isso aparece logo.
@@ -62,9 +62,15 @@ await build({
 let css = await substituir(await ler('css/style.css'), /url\('\.\.\/(assets\/imagens\/logo-tema-\w+\.webp)'\)/g, async (_, caminho) => (
     `url(data:image/webp;base64,${await fs.readFile(path.join(raiz, caminho), 'base64')})`
 ));
+// As duas letras de quase todo o texto também: a página nunca se mostra com outra e depois muda.
+css = await substituir(css, /url\('\.\.\/(assets\/fonts\/Poppins\/Poppins-(?:Regular|Bold)\.woff2)'\)/g, async (_, caminho) => (
+    `url(data:font/woff2;base64,${await fs.readFile(path.join(raiz, caminho), 'base64')})`
+));
 css = await versionar(css);
 // As páginas estão todas na raiz: dentro delas, os endereços deixam de precisar de "../".
-const estilos = `<style>${(await transform(css, { loader: 'css', minify: true, charset: 'utf8' })).code.trim().replaceAll('url(../', 'url(').replaceAll('url("../', 'url("')}</style>`;
+const estilos = `<style>${(await transform(css, { loader: 'css', minify: true, charset: 'utf8' })).code.trim().replaceAll('url(../', 'url(').replaceAll('url("../', 'url("')}</style>`
+    // Mesmo dentro da página, a letra só é preparada quando se pede: pede-se antes do primeiro desenho.
+    + `<script>document.fonts&&['','700 '].forEach(function(p){document.fonts.load(p+'1em Poppins')})</script>`;
 if (/\.\.\/|<\/style>.*<\/style>/s.test(estilos)) throw new Error('css/style.css: endereço que não se consegue pôr na página');
 
 // Produtos: as fotos escolhidas no painel também levam versão. Uma foto em falta fica como está.
@@ -113,7 +119,7 @@ for (const nome of paginas) {
     const comIcone = html.replace(/(class="whatsapp"[^>]*>\s*<img src=")assets\/icones\/whats\.png/, `$1${whats}`);
     const folha = '<link rel="stylesheet" href="css/style.css">';
     if (!comIcone.includes(folha)) throw new Error(`${nome}: falta a folha de estilos`);
-    await gravar(nome, (await versionar(comIcone)).replace(folha, () => estilos));
+    await gravar(nome, (await versionar(comIcone.replace(/\s*<link rel="preload"[^>]*Poppins[^>]*>/g, ''))).replace(folha, () => estilos));
 }
 
 console.log(`_site pronto: ${paginas.length} páginas.`);

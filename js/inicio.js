@@ -109,6 +109,8 @@
             });
         }
 
+        // Cancelada pelo navegador (rede muito lenta): a troca é a normal.
+        transicao.ready.catch(function () {});
         window.addEventListener('pointerdown', tocar, true);
         window.addEventListener('click', entregar, true);
         transicao.finished.finally(function () {
