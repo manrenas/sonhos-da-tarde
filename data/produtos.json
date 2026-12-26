@@ -529,12 +529,13 @@
     ]
   },
   {
+    "id": "tarte-de-coco",
     "nome": "Tarte de Coco",
     "categoria": "Tortas e Tarteletes",
     "descricao": "Base crocante e dourada recheada com um creme rico, húmido e aveludado de coco ralado, equilibrado na doçura e finalizado com um ligeiro toque tostado.",
     "preco": 15000,
     "aPartirDe": false,
-    "imagem": "assets/imagens/produtos/0deecaf3eca550a5bc9f709e.jpg",
+    "imagem": "assets/imagens/produtos/0deecaf3eca550a5bc9f709e.webp",
     "etiqueta": "Deliciosa",
     "destaque": false,
     "disponivel": true,
