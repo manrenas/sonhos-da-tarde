@@ -1,6 +1,5 @@
 import {
     formatarPrecoProduto,
-    produtoPorId,
     produtosEmDestaque
 } from '../data/produtos.js';
 import { addCartItem } from './cart.js';
@@ -42,19 +41,8 @@ export function productCard(produto, { catalogo = false } = {}) {
 }
 
 function renderFeaturedProducts() {
-    const containers = document.querySelectorAll('[data-featured-products]');
-
-    containers.forEach((container) => {
-        const requestedIds = container.dataset.featuredProducts
-            .split(',')
-            .map((id) => id.trim())
-            .filter(Boolean);
-        const featuredProducts = produtosEmDestaque();
-        const products = requestedIds.length
-            ? requestedIds.map(produtoPorId).filter(Boolean)
-            : featuredProducts;
-
-        container.innerHTML = products.map((produto) => productCard(produto)).join('');
+    document.querySelectorAll('[data-featured-products]').forEach((container) => {
+        container.innerHTML = produtosEmDestaque().map((produto) => productCard(produto)).join('');
     });
 }
 
@@ -82,7 +70,18 @@ function bindCartActions() {
     });
 }
 
+// Uma foto que não abre dá lugar ao símbolo da casa.
+function tratarFotosEmFalta() {
+    document.addEventListener('error', ({ target }) => {
+        if (target.matches?.('.produto-card img:not(.sem-foto)')) {
+            target.classList.add('sem-foto');
+            target.src = 'assets/favicon.svg';
+        }
+    }, true);
+}
+
 export function iniciarProdutos() {
+    tratarFotosEmFalta();
     renderFeaturedProducts();
     bindCartActions();
 }

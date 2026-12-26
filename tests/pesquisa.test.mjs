@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { categoriasDe, semResultadosHtml } from '../js/modules/catalogo.js';
+import { semResultadosHtml } from '../js/modules/catalogo.js';
 import { productCard } from '../js/modules/products.js';
 import { criarPesquisa, normalize } from '../js/modules/search.js';
 
 const raiz = new URL('../', import.meta.url);
 const ler = (ficheiro) => JSON.parse(fs.readFileSync(new URL(ficheiro, raiz), 'utf8'));
-const produtos = ler('data/produtos.json');
-const pesquisar = criarPesquisa(produtos, ler('data/sinonimos.json'));
+// Cópia fixa: mudar o catálogo no painel não pode fazer falhar estes testes.
+const produtos = ler('tests/dados/produtos.json');
+const pesquisar = criarPesquisa(produtos, ler('tests/dados/sinonimos.json'));
 const ids = (consulta) => pesquisar(consulta).map((produto) => produto.id);
 const inclui = (consulta, esperados) => {
     const encontrados = ids(consulta);
@@ -98,15 +99,4 @@ test('todo o texto inserido no HTML é protegido', () => {
     for (const html of [semResultadosHtml(mau, { categoria: mau, sugestoes: [produto] }), productCard(produto, { catalogo: true })]) {
         assert.doesNotMatch(html, /<img src=x|onerror="/);
     }
-});
-
-test('dados dos produtos completos', () => {
-    assert.equal(new Set(produtos.map((produto) => produto.id)).size, produtos.length);
-    for (const produto of produtos) {
-        assert.match(produto.id, /^[a-z0-9-]+$/);
-        assert.ok(produto.nome && produto.categoria && produto.descricao && produto.preco > 0, produto.id);
-        assert.ok(fs.existsSync(new URL(produto.imagem, raiz)), produto.imagem);
-    }
-    const categorias = categoriasDe(produtos);
-    assert.equal(new Set(categorias.map(({ slug }) => slug)).size, categorias.length);
 });

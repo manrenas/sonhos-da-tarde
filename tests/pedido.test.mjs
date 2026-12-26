@@ -6,7 +6,7 @@ import { mensagemPedido, mensagemProduto, textoTotal } from '../js/modules/pedid
 import { productCard } from '../js/modules/products.js';
 import { linkWhatsApp } from '../js/modules/whatsapp.js';
 
-const produtos = JSON.parse(fs.readFileSync(new URL('../data/produtos.json', import.meta.url), 'utf8'));
+const produtos = JSON.parse(fs.readFileSync(new URL('./dados/produtos.json', import.meta.url), 'utf8'));
 definirProdutos(produtos);
 const pedido = (itens) => Object.entries(itens).map(([id, quantidade]) => ({ produto: produtoPorId(id), quantidade }));
 const recebida = (mensagem) => new URL(linkWhatsApp(mensagem)).searchParams.get('text');

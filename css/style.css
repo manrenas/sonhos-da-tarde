@@ -881,6 +881,12 @@ textarea:focus-visible{
     object-position:50% 80%;
 }
 
+.produto-card img.sem-foto{
+    padding:60px;
+    object-fit:contain;
+    background:var(--realce);
+}
+
 /* O texto sobe só sobre a parte já dissolvida da foto. */
 .produto-info{
     position:relative;

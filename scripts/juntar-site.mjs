@@ -10,12 +10,15 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, transform } from 'esbuild';
-import { definirProdutos, formatarPrecoProduto, produtoPorId } from '../js/data/produtos.js';
+import { definirProdutos, formatarPrecoProduto, produtosEmDestaque } from '../js/data/produtos.js';
+import { produtosVisiveis } from '../js/data/validar.js';
 import { categoriasDe } from '../js/modules/catalogo.js';
 import { escapeHtml } from '../js/modules/html.js';
 
 const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const destino = path.resolve(process.argv[2] ?? path.join(raiz, '_site'));
+// Pasta dos produtos: os testes usam outra.
+const dados = path.resolve(process.argv[3] ?? path.join(raiz, 'data'));
 const FICHEIROS = ['robots.txt', 'sitemap.xml', '_headers'];
 // As letras originais (.ttf) não são pedidas por nenhuma página.
 const DISPENSADOS = /^\.|\.ttf$|^README\.txt$/;
@@ -73,17 +76,18 @@ const estilos = `<style>${(await transform(css, { loader: 'css', minify: true, c
     + `<script>document.fonts&&['','700 '].forEach(function(p){document.fonts.load(p+'1em Poppins')})</script>`;
 if (/\.\.\/|<\/style>.*<\/style>/s.test(estilos)) throw new Error('css/style.css: endereço que não se consegue pôr na página');
 
-// Produtos: as fotos escolhidas no painel também levam versão. Uma foto em falta fica como está.
-const produtos = JSON.parse(await ler('data/produtos.json'));
-for (const produto of produtos) {
-    produto.imagem = await comVersao(produto.imagem).catch(() => produto.imagem);
-}
+// Produtos: só os que o site mostra. Os escondidos ou mal preenchidos no painel não saem daqui: nem para os
+// cartões provisórios, nem para o contador da lista.
+// As fotos também levam versão. Uma foto em falta fica como está, e o site põe o símbolo da casa.
+const visiveis = produtosVisiveis(JSON.parse(await fs.readFile(path.join(dados, 'produtos.json'), 'utf8')));
+const produtos = definirProdutos(await Promise.all(visiveis.map(async (produto) => (
+    { ...produto, imagem: await comVersao(produto.imagem).catch(() => produto.imagem) }
+))));
+if (!produtos.length) throw new Error('data/produtos.json: nenhum produto para mostrar');
 await gravar('data/produtos.json', JSON.stringify(produtos));
-await gravar('data/sinonimos.json', JSON.stringify(JSON.parse(await ler('data/sinonimos.json'))));
+await gravar('data/sinonimos.json', JSON.stringify(JSON.parse(await fs.readFile(path.join(dados, 'sinonimos.json'), 'utf8'))));
 
 // Cartões provisórios: a mesma estrutura dos verdadeiros (js/modules/products.js e catalogo.js), com o texto transparente.
-definirProdutos(produtos);
-
 const provisorio = (produto, catalogo) => `<div class="produto-card${catalogo ? ' catalogo-card' : ''} provisorio" aria-hidden="true" data-provisorio="${escapeHtml(produto.id)}">`
     + '<i class="provisorio-foto"></i><div class="produto-info">'
     + (produto.etiqueta ? `<span class="produto-etiqueta">${escapeHtml(produto.etiqueta)}</span>` : '')
@@ -99,11 +103,11 @@ const filtrosProvisorios = ['Todos', ...categoriasDe(produtos).map(({ nome }) =>
     .map((nome) => `<i class="filtro provisorio" aria-hidden="true">${escapeHtml(nome)}</i>`).join('');
 
 function comProvisorios(html) {
-    const zona = /(data-(featured-products="([^"]*)"|catalogo-resultados)>)\s*<!-- Provisórios[\s\S]*?<!-- fim -->/;
+    const zona = /(data-(featured-products|catalogo-resultados)>)\s*<!-- Provisórios[\s\S]*?<!-- fim -->/;
     return html
-        .replace(zona, (_, abertura, tipo, ids) => abertura + (ids === undefined
+        .replace(zona, (_, abertura, tipo) => abertura + (tipo === 'catalogo-resultados'
             ? catalogoProvisorio
-            : ids.split(',').map((id) => produtoPorId(id.trim())).filter(Boolean).map((produto) => provisorio(produto)).join('')))
+            : produtosEmDestaque().map((produto) => provisorio(produto)).join('')))
         .replace(/<!-- filtros -->[\s\S]*?<!-- fim filtros -->/, () => filtrosProvisorios);
 }
 

@@ -1,38 +1,29 @@
 // Abre o site num Chrome a sério, como fica publicado (_site), com a rede lenta.
 // Sem Chrome instalado, estes testes são saltados.
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
-import fs from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
 import test, { after, before, describe } from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { abrirChrome, esperar, procurarChrome } from './apoio/chrome.mjs';
+import { abrirSite } from './apoio/site.mjs';
 
-const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PAGINAS = ['', 'produtos', 'sobre', 'contacto', 'faq', 'blog', 'galeria', 'checkout', 'depoimentos', 'politica', 'termos', '404'];
 const LISTA = [{ id: 'bolo-coco', quantity: 2 }, { id: 'rissois', quantity: 1 }];
 const SALTO_MAXIMO = 0.05;
 const skip = procurarChrome() ? false : 'Chrome não encontrado';
 
-let pasta;
-let servidor;
+let site;
 let chrome;
 let base;
 
 before(async () => {
     if (skip) return;
-    pasta = await fs.mkdtemp(path.join(os.tmpdir(), 'sonhos-site-'));
-    execFileSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', path.join(raiz, 'scripts/juntar-site.mjs'), pasta]);
-    servidor = spawn(process.execPath, [path.join(raiz, 'server.js'), pasta], { env: { ...process.env, PORT: '0' }, stdio: ['ignore', 'pipe', 'inherit'] });
-    base = await new Promise((resolve) => { servidor.stdout.on('data', (dados) => resolve(`${String(dados).match(/http:\S+/)[0]}/`)); });
+    site = await abrirSite();
+    base = site.base;
     chrome = await abrirChrome();
 });
 
 after(async () => {
     await chrome?.fechar();
-    servidor?.kill('SIGKILL');
-    if (pasta) await fs.rm(pasta, { recursive: true, force: true });
+    await site?.fechar();
 });
 
 // Três larguras ao mesmo tempo, três páginas em cada: acaba depressa sem sobrecarregar o computador.

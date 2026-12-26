@@ -1,3 +1,6 @@
+import { produtosVisiveis } from './validar.js';
+
+const MAXIMO_DESTAQUES = 6;
 let produtos = [];
 
 async function lerJson(ficheiro) {
@@ -15,16 +18,16 @@ export async function carregarDados() {
   const sinonimos = lerJson('sinonimos.json').then((dados) => dados ?? {}, () => ({}));
   const lista = await lerJson('produtos.json');
 
-  if (!Array.isArray(lista) || !lista.length) {
+  if (!definirProdutos(lista).length) {
     throw new Error('produtos.json: sem produtos');
   }
 
-  definirProdutos(lista);
   return { produtos, sinonimos: await Promise.race([sinonimos, new Promise((resolve) => { setTimeout(resolve, 1000, {}); })]) };
 }
 
 export function definirProdutos(lista) {
-  produtos = lista;
+  produtos = produtosVisiveis(lista);
+  return produtos;
 }
 
 export function temNomeRepetido({ nome }) {
@@ -35,8 +38,10 @@ export function produtoPorId(id) {
   return produtos.find((produto) => produto.id === id) || null;
 }
 
+// Os do Início, pela ordem do painel. Também os usa scripts/juntar-site.mjs, para os cartões provisórios.
 export function produtosEmDestaque() {
-  return produtos.filter((produto) => produto.destaque);
+  const destaques = produtos.filter((produto) => produto.destaque);
+  return destaques.length ? destaques.slice(0, MAXIMO_DESTAQUES) : produtos.slice(0, 3);
 }
 
 export function formatarKwanza(valor) {
