@@ -106,7 +106,7 @@
     "imagem": "assets/imagens/bolo-chocolate-2.webp",
     "alt": "Bolo de chocolate",
     "etiqueta": "Encomenda",
-    "destaque": false,
+    "destaque": true,
     "disponivel": true,
     "palavras": [
       "bolo",
