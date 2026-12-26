@@ -769,6 +769,12 @@ textarea:focus-visible{
     color:var(--texto);
 }
 
+/* Nas páginas com topo, os títulos das secções ficam sempre abaixo do título da página */
+.page-hero ~ * h2,
+.page-hero ~ * .section-heading h2{
+    font-size:clamp(1.35rem, 0.9rem + 1.75vw, 2.4rem);
+}
+
 .section-heading p,
 .sobre-texto p,
 .contacto p,
@@ -1099,7 +1105,7 @@ textarea:focus-visible{
 }
 
 .categoria-cabecalho h2{
-    font-size:clamp(1.6rem, 3vw, 2.45rem);
+    font-size:clamp(1.25rem, 2.2vw, 1.9rem);
     line-height:1.2;
 }
 
@@ -1167,7 +1173,7 @@ textarea:focus-visible{
 
     .contacto-info h2,
     .contacto-whatsapp h2 {
-        font-size: 1.45rem;
+        font-size: 1.35rem;
     }
 
     .contacto-info p {
@@ -2484,6 +2490,7 @@ textarea:focus-visible{
 
 .lista-cartao h2{
     margin-bottom:18px;
+    font-size:clamp(1.3rem, 1.1rem + 0.8vw, 1.5rem);
     line-height:1.25;
 }
 
@@ -2628,8 +2635,6 @@ textarea:focus-visible{
     }
 
     .page-hero h1,
-    .trajetoria-texto h2,
-    .trajetoria-final h2,
     .section-heading h2{
         font-size:clamp(1.6rem, 6vw, 2.15rem);
     }

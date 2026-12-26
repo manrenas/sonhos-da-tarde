@@ -380,11 +380,11 @@ test('armazenamento cheio: a lista avisa e mostra o que está mesmo guardado', {
     assert.equal(await aba.avaliar(lerContador), '3');
 }));
 
-test('topos: linha dourada à mesma altura, desenho longe do texto e nada fora do ecrã', { skip }, () => emParalelo([360, 390, 768, 1100, 1366, 1920], (largura) => comAba({ largura }, async (aba) => {
+test('topos: linha dourada à mesma altura, desenho longe do texto, nada fora do ecrã e h2 abaixo do h1', { skip }, () => emParalelo([360, 390, 768, 1100, 1366, 1920], (largura) => comAba({ largura }, async (aba) => {
     const alturas = {};
     for (const pagina of PAGINAS.filter(Boolean)) {
         await aba.ir(pagina === '404' ? 'nao-existe' : pagina);
-        const { linhas, altura, distancia, sobra, escondido } = await aba.avaliar(`(() => {
+        const { linhas, altura, distancia, sobra, escondido, h1, h2 } = await aba.avaliar(`(() => {
             const topo = document.querySelector('.page-hero');
             const texto = ['.mini-title', 'h1', 'p'].map((seletor) => {
                 const intervalo = document.createRange();
@@ -398,7 +398,9 @@ test('topos: linha dourada à mesma altura, desenho longe do texto e nada fora d
                 altura: topo.getBoundingClientRect().bottom,
                 distancia: Math.min(...desenho.flatMap((a) => texto.flat().map((b) => Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom)))),
                 sobra: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-                escondido: topo.querySelector('.balcao').getAttribute('aria-hidden')
+                escondido: topo.querySelector('.balcao').getAttribute('aria-hidden'),
+                h1: parseFloat(getComputedStyle(topo.querySelector('h1')).fontSize),
+                h2: Math.max(0, ...[...document.querySelectorAll('main h2')].map((titulo) => parseFloat(getComputedStyle(titulo).fontSize)))
             };
         })()`);
         const chave = largura >= 1100 ? 'todas' : linhas;
@@ -407,6 +409,7 @@ test('topos: linha dourada à mesma altura, desenho longe do texto e nada fora d
         assert.ok(distancia >= 16, `${pagina} a ${largura}: desenho a ${distancia} px do texto`);
         assert.ok(sobra <= 0, `${pagina} a ${largura}: deslocamento horizontal`);
         assert.equal(escondido, 'true');
+        assert.ok(h2 <= 38.4 && h2 <= h1 * 0.86, `${pagina} a ${largura}: h2 de ${h2} px para um h1 de ${h1} px`);
     }
 })));
 
